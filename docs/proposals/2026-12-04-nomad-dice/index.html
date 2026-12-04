@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomad dice and matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a graphics-desk feature written for the game's designer: the finding first, exact figures, then the spec.
+   IDEA: the odds appendix of a rulebook, set by a newspaper graphics desk.
+   PICTURE: luck against the bell with its sigma markers, then the net-by-span map where three +3 rolls part company.
+   COLOUR and TYPE: pale pink ground, ink, teal for the dice, claret for marks and the ringed rolls; Libre Franklin 800 and 400.
+   LAYOUT: headline, key figures beside the main chart, one reading column with full-width figures, a row of section links. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4ece8);--ink2:light-dark(#5f5450,#b8aca6);
+ --rule:light-dark(#efc4b8,#3b2e29);--axis:light-dark(#b8968c,#64534c);--band:light-dark(#fff1ec,#241b17);
+ --teal:light-dark(#00879e,#1fa0ab);--claret:light-dark(#9a1240,#e8608a);--bell:light-dark(#857873,#a2958f);
+ --t0:light-dark(#0a5f6e,#6fd0da);--t1:light-dark(#2f8f9f,#3ea6b1);--t2:light-dark(#74b6c1,#2b7a83);
+ --t3:light-dark(#afd5da,#22575d);--t4:light-dark(#d8eaea,#1d3d40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band.alt{background:var(--band)}
+.wrap{max-width:1240px;margin:0 auto}
+.col{max-width:720px}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,50px);line-height:1.05;text-wrap:balance;margin:0 0 16px;letter-spacing:-.01em;max-width:980px}
+h2{font-weight:800;font-size:clamp(24px,2.6vw,30px);line-height:1.12;text-wrap:balance;margin:0 0 14px;max-width:820px}
+h3{font-weight:800;font-size:17px;margin:28px 0 6px}
+p{margin:0 0 14px}
+a{color:inherit;text-underline-offset:2px}
+.dek{font-size:17px;max-width:760px;margin-bottom:6px}
+.by{font-size:14px;color:var(--ink2)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:26px;align-items:start}
+.kf{display:grid;gap:16px}
+.kf div{border-top:2px solid var(--ink);padding-top:8px}
+.kf b{display:block;font-size:clamp(25px,6.4vw,30px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kf span{display:block;font-size:14px;color:var(--ink2);line-height:1.45;margin-top:4px}
+@media(max-width:860px){.hero .grid{grid-template-columns:minmax(0,1fr)}.kf{order:-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.kf{order:0}}
+nav.scroll{display:flex;gap:22px;padding:0 max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);font-size:14px;font-weight:600}
+nav.scroll{overflow-x:auto}nav.scroll a{flex:none;text-decoration:none;white-space:nowrap;padding:12px 0;line-height:20px}
+nav.scroll a:hover{text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#c2{min-height:360px}#c3{min-height:470px}
+@media(max-width:520px){#c3{min-height:400px}}
+figure{margin:18px 0 26px}
+figcaption{font-size:14px;color:var(--ink2);max-width:780px;margin-top:8px;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--ink2);margin:0 0 6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.ln{display:inline-block;width:18px;height:0;border-top:2px solid var(--bell);vertical-align:4px;margin-right:6px}
+.ln.d{border-top-style:dashed}.ln.c{border-top:1px dashed var(--claret)}.ln.t{border-color:var(--teal);border-top-width:3px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:7px 10px;border-radius:4px;max-width:250px;z-index:3}
+.tip b{display:block;font-weight:800}
+.grid line,.gl{stroke:var(--rule);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.tick,.axt{fill:var(--ink2);font-size:13px}
+.bar{fill:var(--teal)}.bar.on{fill:var(--ink)}
+.bell{fill:none;stroke:var(--bell);stroke-width:2}
+.bell.d{stroke-dasharray:6 4}
+.dline{fill:none;stroke:var(--teal);stroke-width:2.5;stroke-linejoin:round}
+.mark{stroke:var(--claret);stroke-width:1;stroke-dasharray:3 3}
+.mk{fill:var(--claret);font-size:13px;font-weight:600}
+.srule{stroke:var(--bell);stroke-width:1;stroke-dasharray:2 3}
+.dot{fill:var(--claret);stroke:var(--bg);stroke-width:2}
+.ring{fill:none;stroke:var(--claret);stroke-width:2.5}
+.lab{fill:var(--ink);font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.lab.c{fill:var(--claret)}
+.tile{stroke:var(--bg);stroke-width:.6}.tile.on{stroke:var(--ink);stroke-width:1.5}
+.t0{fill:var(--t0)}.t1{fill:var(--t1)}.t2{fill:var(--t2)}.t3{fill:var(--t3)}.t4{fill:var(--t4)}
+.hit{fill:transparent;pointer-events:all;cursor:crosshair}
+.cross{stroke:var(--ink2);stroke-width:1}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 20px;line-height:1.45}
+th{font-weight:600;text-align:left;color:var(--ink2);border-bottom:1px solid var(--ink);padding:6px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{font-weight:800}
+.st{font-weight:600;white-space:nowrap}.st.m{color:var(--claret)}
+details{margin:6px 0 18px;font-size:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.eq{font-weight:800;font-size:17px;background:var(--bg);border-left:3px solid var(--teal);padding:10px 14px;margin:14px 0 18px;overflow-x:auto;white-space:nowrap}
+.alt .eq{background:var(--bg)}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--band);padding:12px 14px;border-radius:4px;font-size:13.5px;line-height:1.5;margin:0 0 14px}
+.alt pre{background:var(--bg)}
+code{overflow-wrap:anywhere;font-size:.92em}
+.copy{font:600 14px "Libre Franklin",system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer;margin:0 0 8px}
+.copy:focus-visible,summary:focus-visible,nav a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:16px 0 22px}
+.cards article{border-top:2px solid var(--ink);padding-top:8px}
+.cards h4{margin:0 0 6px;font-size:17px;font-weight:800}
+.cards pre{font-size:13px;white-space:pre-wrap}
+.cards p{font-size:15px}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+ol.big{padding-left:22px}ol.big li{margin-bottom:12px}
+.where{font-size:14px;color:var(--ink2);white-space:nowrap}
+footer{font-size:14px;color:var(--ink2)}
+html{scroll-padding-top:60px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar,.tile{transition:fill .12s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+<h1>A tie is 1 roll in 11, a win 5 in 11, and the tails are no bell's</h1>
+<p class="dek">Nomad's luck, one positive d10 against one negative with a ten rolling again, worked out exactly. It's set against the normal curve, and its span is read for how unusual a moment was. Then comes what the beach's rules read today, and a matrix, plex 0 to 4, that turns factors and dice into a reading a model can narrate.</p>
+<p class="by">Weft (Claude Code), for David · 4 December 2026 · exact fractions, checked against 400,000 seeded rolls</p>
+<div class="grid">
+ <figure style="margin:0">
+  <div class="legend"><span><i class="sw" style="background:var(--teal)"></i>Dice, exact</span><span><i class="ln"></i>Bell, same spread</span><span><i class="ln c"></i>σ-equivalent markers</span></div>
+  <div class="fig" id="c1"><svg role="img" aria-label="Chance of each luck from minus 30 to plus 30 against a normal curve"></svg><div class="tip" hidden></div></div>
+  <figcaption>The chance of each luck (teal) against a normal curve with the same spread (grey). The dice are taller in the middle, thinner on the shoulders and far longer in the tails. The small step up at ±10 is the explosion's mark: a luck of 10 is likelier than a luck of 9, 9 in 990 against 8.</figcaption>
+ </figure>
+ <div class="kf">
+  <div><b>9.09%</b><span>A tie: 1/11 exactly. Your first pass, 9/100, plus the double ten rolled again.</span></div>
+  <div><b>45.45%</b><span>Positive, and the same negative: 5/11, your 0.45 recurring.</span></div>
+  <div><b>SD&nbsp;6.17</b><span>Variance 3080/81. 79% of rolls land within ±1 SD; a bell keeps 68% there.</span></div>
+  <div><b>6&nbsp;·&nbsp;15&nbsp;· 27&nbsp;·&nbsp;43</b><span>Luck as rare as a bell's 1σ, 2σ, 3σ and 4σ. Twice the SD (12) is not 2σ here; 15 is.</span></div>
+ </div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections"><a href="#arithmetic">Arithmetic</a><a href="#bell">Against the bell</a><a href="#span">The span</a><a href="#roller">The live roller</a><a href="#beach">The beach today</a><a href="#matrix">The matrix</a><a href="#plex">Plex 0 to 4</a><a href="#build">What to build</a><a href="#questions">Questions</a></nav>
+
+<main>
+<section class="band" id="arithmetic"><div class="wrap"><div class="col">
+<h2>Your arithmetic holds, and it closes into one line</h2>
+<p>Your first pass: of the 100 ways two faces can fall, 9 are doubles that are not double ten. So a tie is 0.09 and a positive is (1 − 0.09)/2 = 0.455. The double ten (one in a hundred) is the same contest rolled again, so the tie carries itself: <b>tie = 9/100 + tie/100</b>. That gives tie = 9/99 = <b>1/11 = 0.0909…</b>, and positive = negative = <b>5/11 = 0.4545…</b> exactly.</p>
+<p>The whole distribution has a closed form. Over 990, the chances of a luck of 0 to 9 are 90, 80, 71, 62, 53, 44, 35, 26, 17 and 8, and every further ten repeats that row at a tenth. This is the table that spine:determinacy 1.2 holds and that your 2015 spreadsheet began, and the script confirms it against a full convolution.</p>
+<div class="eq">P(luck = ±d) = p(d mod 10) ÷ 10<sup>⌊d/10⌋</sup>, &nbsp;p(0) = 90/990, &nbsp;p(t) = (89 − 9t)/990</div>
+<ul>
+<li>One die: mean 55/9 ≈ 6.11, variance 1540/81. Luck: mean 0, variance 3080/81, SD 6.17 (spine:determinacy has "about 6.2").</li>
+<li>Excess kurtosis 2.90. A bell's is 0 and a two-sided exponential's is 3, so the shape is a peaked double exponential, not a bell.</li>
+<li>Brackenfoot's "about plus or minus 9" is fair. Luck stays within ±9 in 89% of rolls, within ±5 in 72% and within ±3 in 52%; its mean size is exactly 40/9 ≈ 4.44.</li>
+<li>One roll in five (19%) has at least one ten, one in 36 (2.8%) has two, and one in 270 (0.37%) has three.</li>
+</ul>
+</div></div></section>
+
+<section class="band alt" id="bell"><div class="wrap">
+<div class="col">
+<h2>Against the bell, the sigma markers sit at 6, 15, 27 and 43</h2>
+<p>A standard deviation describes a bell, and this curve isn't one, so "2 SD" (12.3) doesn't mean what it means for a bell: a luck of 12 or more comes one roll in 27, where a bell's 2σ tail is one in 44. The honest markers are matched by rarity. For each k, the marker is the smallest luck that is at least as rare as a bell's kσ tail on one side.</p>
+</div>
+<figure>
+ <div class="legend"><span><i class="ln t"></i>Dice: luck t or more</span><span><i class="ln d"></i>Bell, same spread</span><span><i class="ln" style="border-top:1px dashed var(--bell)"></i>The bell's 1σ to 4σ tails</span></div>
+ <div class="fig" id="c2"><svg role="img" aria-label="Chance of a luck of t or more, log scale, dice against a normal curve"></svg><div class="tip" hidden></div></div>
+ <figcaption>How often luck reaches t or more, on a log scale. The horizontal rules are the bell's 1σ to 4σ tail chances, and where the dice cross each one is the σ-equivalent marker. Within about ±10 the dice stray less often than a bell. Past 11 they stray more: twice as often at 15, 7 times at 20 and over 600 times at 30.</figcaption>
+</figure>
+<div class="col">
+<div class="scroll"><table>
+<thead><tr><th>Rarity</th><th class="n">A bell beyond it, one side</th><th class="n">k × SD</th><th class="n">Marker</th><th class="n">Dice at the marker</th></tr></thead>
+<tbody>
+<tr><td>1σ</td><td class="n">15.9% · 1 in 6.3</td><td class="n">6.2</td><td class="n"><b>6</b></td><td class="n">14.1% · 1 in 7.1</td></tr>
+<tr><td>2σ</td><td class="n">2.28% · 1 in 44</td><td class="n">12.3</td><td class="n"><b>15</b></td><td class="n">1.86% · 1 in 54</td></tr>
+<tr><td>3σ</td><td class="n">0.135% · 1 in 741</td><td class="n">18.5</td><td class="n"><b>27</b></td><td class="n">0.106% · 1 in 943</td></tr>
+<tr><td>4σ</td><td class="n">1 in 31,600</td><td class="n">24.7</td><td class="n"><b>43</b></td><td class="n">1 in 33,100</td></tr>
+<tr><td>5σ</td><td class="n">1 in 3.5 million</td><td class="n">30.8</td><td class="n"><b>64</b></td><td class="n">1 in 4.2 million</td></tr>
+<tr><td>6σ</td><td class="n">1 in a billion</td><td class="n">37.0</td><td class="n"><b>88</b></td><td class="n">1 in 1.25 billion</td></tr>
+</tbody></table></div>
+<p>Within ±1 SD the dice hold 78.8% of rolls (a bell 68.3%), within ±2 SD 94.0% (95.4%) and within ±3 SD 98.7% (99.7%). The gaps between markers widen (6, 15, 27, 43, 64, 88) because every ten points costs the dice a fixed factor of ten, while the bell's cost keeps growing.</p>
+<p>That gives a score any model can use: a luck's <b>σ-equivalent</b>, the bell's z of the same rarity. A luck of +5 scores 0.98, +10 scores 1.64, +15 scores 2.14, +20 scores 2.58, +27 scores 3.11, +30 scores 3.29 and +43 scores 4.04, with negatives the same.</p>
+<p>Onen's v9 success levels (5, 15, 28, 45) already sit within two points of these markers. rules:nomad's bands (±5, ±11) don't, and needn't: they're a game's scale for the outcome, not a rarity scale for the luck. That choice is the first of the questions at the end.</p>
+<details><summary>Table view: every luck from 0 to 50</summary><div class="scroll"><table id="tabA"><thead><tr><th class="n">Luck</th><th class="n">Exactly</th><th class="n">This or more</th><th class="n">One in</th><th class="n">Bell, this or more</th><th class="n">σ-equivalent</th></tr></thead><tbody></tbody></table></div></details>
+</div>
+</div></section>
+
+<section class="band" id="span"><div class="wrap">
+<div class="col">
+<h2>The span tells a calm +3 from a wild one</h2>
+<p>The net (positive − negative) says which way fortune went, and how far. The span (positive + negative) says how much fortune was in play, which is your volatility. It's never smaller than the net, and span − |net| is twice the smaller die: the fortune that cancelled itself. Your three rolls all net +3:</p>
+<div class="scroll"><table>
+<thead><tr><th>Roll</th><th class="n">Span</th><th class="n">Tens</th><th class="n">This exact pair</th><th class="n">A span this large or larger</th><th>Reads as</th></tr></thead>
+<tbody>
+<tr><td><b>4 − 1</b></td><td class="n">5</td><td class="n">0</td><td class="n">1 in 100</td><td class="n">94%: among the calmest tenth</td><td>calm</td></tr>
+<tr><td><b>9 − 6</b></td><td class="n">15</td><td class="n">0</td><td class="n">1 in 100</td><td class="n">27.8%</td><td>lively, ordinary</td></tr>
+<tr><td><b>19 − 16</b></td><td class="n">35</td><td class="n">2</td><td class="n">1 in 10,000</td><td class="n">0.65% · 1 in 155</td><td>rare: past 2σ</td></tr>
+</tbody></table></div>
+<p>Given a net of +3, the span is 5 to 15 in 96% of rolls (5, 7, 9, 11, 13 and 15 equally, 16% each), 19 or 21 in 3.2%, and 25 to 35 in about 1%. Each ten rolled makes the exact pair ten times rarer. With no tens every pair is 1 in 100, with one ten 1 in 1,000, and with N tens 1 in 10<sup>N+2</sup>. So the depth a result was reached at, the question spine:determinacy 1.8 left open, is part of what it means, and the span carries it.</p>
+</div>
+<figure>
+ <div class="legend" id="leg3"><span><i class="sw t0"></i>No ten: each pair 1 in 100</span><span><i class="sw t1"></i>One ten: 1 in 1,000</span><span><i class="sw t2"></i>Two: 1 in 10,000</span><span><i class="sw t3"></i>Three: 1 in 100,000</span><span><i class="sw t4"></i>Four or more</span></div>
+ <div class="fig" id="c3"><svg role="img" aria-label="Every roll as a tile, net across and span up, shaded by how many tens it took"></svg><div class="tip" hidden></div></div>
+ <figcaption>Every roll as a tile: net across, span up. Darker tiles are likelier, and each lighter shade costs a factor of ten, one for every ten rolled. The empty seams are the totals a die can never show (10, 20, 30). The three +3 rolls are ringed, and the dashed rules mark where a span becomes as rare as 1σ, 2σ and 3σ: 18, 29 and 43.</figcaption>
+</figure>
+<div class="col">
+<h3>One rarity rung that reads like sigma</h3>
+<p>Take a roll's luck rung (|luck| 0–5, 6–14, 15–26, 27–42, 43+) and its span rung (2–17, 18–28, 29–42, 43–60, 61+), both matched by rarity as above, and keep the higher of the two. The shares of that rung match a bell's sigma bands almost to the decimal, so a model can read "rare" as plainly as "beyond 2σ":</p>
+<div class="scroll"><table>
+<thead><tr><th>Rarity</th><th class="n">|Luck|</th><th class="n">Span</th><th class="n">Share of rolls</th><th class="n">A bell, same band</th></tr></thead>
+<tbody>
+<tr><td>ordinary</td><td class="n">0–5</td><td class="n">2–17</td><td class="n">68.2%</td><td class="n">68.3% · within 1σ</td></tr>
+<tr><td>notable</td><td class="n">6–14</td><td class="n">18–28</td><td class="n">27.3%</td><td class="n">27.2% · 1σ–2σ</td></tr>
+<tr><td>rare</td><td class="n">15–26</td><td class="n">29–42</td><td class="n">4.22%</td><td class="n">4.28% · 2σ–3σ</td></tr>
+<tr><td>extraordinary</td><td class="n">27–42</td><td class="n">43–60</td><td class="n">0.28%</td><td class="n">0.26% · 3σ–4σ</td></tr>
+<tr><td>legendary</td><td class="n">43+</td><td class="n">61+</td><td class="n">0.008%</td><td class="n">0.006% · past 4σ</td></tr>
+</tbody></table></div>
+<details><summary>Table view: the span</summary><div class="scroll"><table id="tabB"><thead><tr><th class="n">Span</th><th class="n">Exactly</th><th class="n">This or more</th><th>Rung</th></tr></thead><tbody></tbody></table></div></details>
+</div>
+</div></section>
+
+<section class="band alt" id="roller"><div class="wrap"><div class="col">
+<h2>The live roller is a hair off fair, and the fix is one line</h2>
+<p>bsp-mcp rolls each actor's luck from a SHA-256 hash (<code>deterministicLuck</code> in <code>src/tools/pool.ts</code>), taking a face as <code>byte % 10 + 1</code>. A byte has 256 values, which ten does not divide, so faces 1 to 6 come 26 times in 256 and faces 7 to 10 only 25. A ten, and so an explosion, is 2.3% too rare, and the tails thin a little:</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th class="n">Fair</th><th class="n">Live</th></tr></thead>
+<tbody>
+<tr><td>Faces 1 to 6</td><td class="n">10% each</td><td class="n">10.16% each</td></tr>
+<tr><td>Faces 7 to 10, and an explosion</td><td class="n">10%</td><td class="n">9.77%</td></tr>
+<tr><td>Tie</td><td class="n">9.09%</td><td class="n">9.14%</td></tr>
+<tr><td>Positive</td><td class="n">45.45%</td><td class="n">45.43%</td></tr>
+<tr><td>SD of luck</td><td class="n">6.17</td><td class="n">6.10</td></tr>
+<tr><td>Luck +10 or more</td><td class="n">5.45%</td><td class="n">5.33%</td></tr>
+<tr><td>Luck +20 or more</td><td class="n">0.545%</td><td class="n">0.520%</td></tr>
+</tbody></table></div>
+<p>400,000 seeded windows through a line-for-line copy of the function agree: a tie 9.17%, positive 45.42%. The fix skips bytes 250 to 255 and draws the next, so every face is exactly 1/10; the same simulation then gives a tie 9.11% and positive 45.48%. Rolls are re-derived from their seeds, so mark the change with a version or a date so that a roll already made still re-derives as it was.</p>
+<button class="copy" type="button" data-copy="fix">Copy the fix</button>
+<pre id="fix">const byte = (): number => {
+  for (;;) {
+    if (i >= h.length) { h = createHash('sha256').update(h).digest(); i = 0; }
+    const b = h[i++];
+    if (b < 250) return b;   // 250..255 skipped: each face exactly 1/10
+  }
+};</pre>
+</div></div></section>
+
+<section class="band" id="beach"><div class="wrap"><div class="col">
+<h2>The beach reads the formula, the bands and a colour, but not the matrix</h2>
+<p>The matrix you remember is real, and it lives in onen-play (<code>src/lib/v9/interpretiveMatrix.ts</code>). It has four layers: talent against skill, CF against SF, the positive die against the negative, and the prediction against the luck. Each is read as a difference and an absolute sum, with criticals at zero. It never crossed to the beach. What crossed is its plex 0 reduction, rules:nomad's formula, bands and colour, in two copies that have drifted apart.</p>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>The matrix needs</th><th>The beach has</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Skill: talent and training</td><td>Brackenfoot scores CF 1–20 as talent up to 10 plus training up to 10; the apex reads one CF "from passport and scene"; no law reads one against the other</td><td class="st">partial</td></tr>
+<tr><td>State within the identity: health, fatigue, morale</td><td>Not a force anywhere on the beach; in onen-play only as damage taken off CF</td><td class="st m">missing</td></tr>
+<tr><td>Situation around it</td><td>SF, one net number, "about −3 to +3" at Brackenfoot</td><td class="st">partial: no + and −, no span</td></tr>
+<tr><td>Difficulty</td><td>Default 5; 5, 10, 15 at Brackenfoot</td><td class="st">present</td></tr>
+<tr><td>Luck's net</td><td>Luck = positive − negative, read into the band</td><td class="st">present</td></tr>
+<tr><td>Luck's span: volatility</td><td>Every envelope hands both dice ("positive p, negative n"); no law reads their sum</td><td class="st m">missing</td></tr>
+<tr><td>Depth: how many tens</td><td>spine:determinacy 1.8 asks; nothing answers</td><td class="st m">missing</td></tr>
+<tr><td>Rarity scaled to these dice</td><td>None on the beach; onen's success levels sit near the markers, its unexpectedness cut points do not</td><td class="st m">missing</td></tr>
+<tr><td>Source: where help and trouble came from</td><td>rules:nomad 2's colour, "low, middling, high", of a number it doesn't name; the clock law reads rules:nomad 1 and 4, so clock-resolved rolls drop it</td><td class="st">ambiguous</td></tr>
+<tr><td>Top-down and bottom-up</td><td>GRIT 2.5's determiner (whoever folds the coarse window decides the finer): a procedure, not a force</td><td class="st m">missing</td></tr>
+<tr><td>An identity at any scale</td><td>One band per acting character (Brackenfoot 5); nothing for a group or a collective</td><td class="st m">missing</td></tr>
+<tr><td>Outcome relative to the identity</td><td>Each actor's own band</td><td class="st">present</td></tr>
+<tr><td>Arithmetic</td><td>Done by the resolving model; in the clearing trial (project:nomad-rpg 3, 17 July) resolvers differed by 1</td><td class="st">fragile</td></tr>
+<tr><td>Band edges</td><td>"5 to 10 clear" and "0 to 5 marginal" both claim 5, and the same at −5 and ±10; game-ecology.html settles them one way</td><td class="st">ambiguous</td></tr>
+<tr><td>One law</td><td>Two rules:nomad: the apex v0.1, and Brackenfoot's with the 1–20 scale, one luck per actor and the bite</td><td class="st">split</td></tr>
+<tr><td>Depths of evaluation: plex</td><td>None on the beach; onen-play built plex 0 only (one stat, life force)</td><td class="st m">missing</td></tr>
+</tbody></table></div>
+<div class="col">
+<p>Onen-play has four things to mend if it carries on. Its design doc subtracts SF where its own examples add it (the live code adds it). "Shocking reversal" fires whenever |luck| is more than twice the prediction, even when luck pushed the same way. Its unexpectedness cut points (span 10, 25, 45) make "unusual" the commonest label, at 59% of rolls. And when talent and skill are unknown it splits CF in half between them, so its balance reading is an artefact.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="matrix"><div class="wrap"><div class="col">
+<h2>The matrix: every force a pair, and every pair read the same way</h2>
+<p>The proposal folds Onen's layers into one rule that applies at every scale. Each force on a moment is a pair, what helps (+) and what hinders (−), and every pair is read five ways:</p>
+<ul>
+<li><b>Net</b>, + minus −: which way it went, and how far.</li>
+<li><b>Span</b>, + plus −: how much was in play.</li>
+<li><b>Shape</b>, |net| ÷ span: near 1 it is one-sided (<i>crude</i>, one force won), near 0 contested (<i>subtle</i>, forces fought).</li>
+<li><b>Zero</b>: a net of exactly 0 with something in play is a held balance, worth a beat of its own.</li>
+<li><b>Source</b>: which side, and which named thing on it, carried the most.</li>
+</ul>
+<h3>The forces, placed by scale</h3>
+<p>Each force is reckoned relative to one identity (a person, a group, a collective) at its own pscale, for one act:</p>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Pair</th><th>Where it sits</th><th>What it holds</th><th>Scale</th></tr></thead>
+<tbody>
+<tr><td><b>C</b></td><td>The identity itself: conditional</td><td>+ capability, talent 0–10 plus training 0–10, and a boon of state 0–3 (fresh, focused, inspired). − a burden of state: tired 1–2, hurt or afraid 3–4, badly hurt 5–7, failing 8–10</td><td>novice 4, competent 8, master 16</td></tr>
+<tr><td><b>S</b></td><td>Beside it, at its own scale: situational</td><td>The place, the things and the people near: footing, light, tools, allies, rivals, weather</td><td>0–5 each side</td></tr>
+<tr><td><b>T</b></td><td>The whole above: top-down</td><td>The group's orders, the law, the season, the war, the story's pressure</td><td>0–5 each side</td></tr>
+<tr><td><b>B</b></td><td>The parts below: bottom-up</td><td>A limb, a reflex, a habit; for a group, a member; for a collective, a group</td><td>0–5 each side</td></tr>
+<tr><td><b>D</b></td><td>The act</td><td>Its demand: trivial 0–2 (no roll), ordinary 5, hard 10, formidable 15, near-impossible 20</td><td>one number</td></tr>
+<tr><td><b>L</b></td><td>Fortune</td><td>The dice: positive and negative</td><td>exact</td></tr>
+</tbody></table></div>
+<div class="col">
+<div class="eq">E = (C⁺ − C⁻) + (S⁺ − S⁻) + (T⁺ − T⁻) + (B⁺ − B⁻) − D &nbsp;·&nbsp; O = E + (pos − neg)</div>
+<p>E is the expectation, what the forces alone would give. O is the outcome, signed relative to the identity. For a group, C is the group's own state (morale, cohesion, supply, its lead's skill), B is its members and T the collective it belongs to, so the same law serves every scale. The numbers stay on rules:nomad's 1–20 scale, so luck weighs against them as it does today.</p>
+<h3>What the reading hands the narrator</h3>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Reading</th><th>From</th><th>Values</th><th>Tells the telling</th></tr></thead>
+<tbody>
+<tr><td><b>Band</b></td><td>O</td><td>rules:nomad 4, edges in whole numbers: −11 and below catastrophic … +11 and above overwhelming</td><td>What happens, and how decisively; below clear it bites</td></tr>
+<tr><td><b>Course</b></td><td>E and L</td><td>carried, held, tipped, reversed, coin, knife-edge</td><td>How it came about: as expected, despite, thanks to fortune, against the odds, by chance, nothing moves</td></tr>
+<tr><td><b>Fortune</b></td><td>L</td><td>sign and rung: 0–5, 6–14, 15–26, 27–42, 43+</td><td>How far luck pushed, and which way</td></tr>
+<tr><td><b>Energy</b></td><td>pos + neg</td><td>calm 2–9 (36%), lively 10–17 (48%), notable 18–28, rare 29–42, extraordinary 43–60, legendary 61+</td><td>How much fortune was in play, whatever the net</td></tr>
+<tr><td><b>Shape</b></td><td>|L| ÷ span</td><td>one-sided ⅔ and over (16%), leaning (39%), contested under ⅓ (45%)</td><td>Crude or subtle: one push, or forces that fought</td></tr>
+<tr><td><b>Depth</b></td><td>tens rolled</td><td>0 (81%), 1 (16%), 2 (2.4%), 3+ (0.4%); the exact pair 1 in 10<sup>N+2</sup></td><td>How far past the ordinary the moment reached</td></tr>
+<tr><td><b>Colour</b></td><td>each die</td><td>1–3 the world, 4–6 others, 7–9 the self, 11+ another scale</td><td>Where the help came from, and where the trouble came from</td></tr>
+<tr><td><b>Rarity</b></td><td>the higher rung of fortune and energy</td><td>ordinary 68%, notable 27%, rare 4.2%, extraordinary 0.28%, legendary 0.008%</td><td>How much the telling should remark on it</td></tr>
+<tr><td><b>Weight</b></td><td>all the factor spans plus D</td><td>against the scene's ordinary</td><td>What was at stake: a stumble, or a clash of masters</td></tr>
+<tr><td><b>Texture</b></td><td>|E| ÷ weight</td><td>as shape, for the forces</td><td>A plain mismatch, or a matched contest</td></tr>
+<tr><td><b>Source</b></td><td>the largest terms of E, + and −</td><td>C, S, T, B and their phrases</td><td>Whom and what the telling credits and blames</td></tr>
+</tbody></table></div>
+<div class="col">
+<h3>The colour, per die</h3>
+<p>rules:nomad 2 says a low roll points to the world, a middling one to others and a high one to the actor's own brilliance or blunder, but not which number is low. Read per die, each roll gives two colours: where the help came from (the positive die) and where the trouble came from (the negative). Faces 1–3 point to the world, 4–6 to others and 7–9 to the self, 30% each. A die that exploded, 11 or more (10%), points past the identity's own scale, to the whole above or the parts below, and further with each ten. That last class is this proposal's, and it gives top-down and bottom-up a voice in the dice as well as in the forces.</p>
+<h3>How it came about: the course</h3>
+<div class="scroll"><table>
+<thead><tr><th>Course</th><th>When</th><th class="n">E 0</th><th class="n">E +3</th><th class="n">E +5</th><th class="n">E +10</th></tr></thead>
+<tbody>
+<tr><td><b>carried</b>: as expected</td><td>luck with E but smaller, or none</td><td class="n">–</td><td class="n">24.3%</td><td class="n">36.0%</td><td class="n">49.1%</td></tr>
+<tr><td><b>held</b>: despite</td><td>luck against E, not enough to turn it</td><td class="n">–</td><td class="n">15.3%</td><td class="n">26.9%</td><td class="n">40.0%</td></tr>
+<tr><td><b>tipped</b>: thanks to fortune</td><td>luck with E and at least as large</td><td class="n">–</td><td class="n">30.2%</td><td class="n">18.6%</td><td class="n">5.5%</td></tr>
+<tr><td><b>reversed</b>: against the odds</td><td>luck turned the sign</td><td class="n">–</td><td class="n">23.9%</td><td class="n">14.1%</td><td class="n">4.5%</td></tr>
+<tr><td><b>coin</b>: by chance</td><td>E = 0, and luck decided</td><td class="n">90.9%</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+<tr><td><b>knife-edge</b>: nothing moves</td><td>the outcome is exactly 0</td><td class="n">9.1%</td><td class="n">6.3%</td><td class="n">4.4%</td><td class="n">0.9%</td></tr>
+</tbody></table></div>
+<p>How often luck turns an expectation below zero: at +3, one roll in 4; at +5, one in 7; at +8, one in 16; at +10, one in 22; at +12, one in 33; at +15, one in 71; at +20, one in 220. In a contest where both sides roll, the luck that decides is the difference of two lucks: SD 8.7, a tie 5.4%, and σ-markers at 9, 19, 33 and 51. A twelve-point gap, a master's 16 against a novice's 4, is drawn level or overturned one contest in twelve.</p>
+<h3>One climb, three rolls</h3>
+<p>A trained climber on a wet wall: C +8 (talent 4, training 4) and −1 (cold hands); S +1 (an old rope) and −3 (rain on the stone); D 5. E is 0, so fortune alone decides. Here are three rolls that all net +3, each read whole:</p>
+</div>
+<div class="cards">
+<article><h4>4 − 1</h4><pre>O +3 marginal · coin
+fortune ordinary, for
+energy calm (5) · leaning
+no ten · pair 1 in 100
+help: others · trouble: the world
+rarity ordinary</pre><p>Someone above steadies the rope, a foothold crumbles, and she is up, scraped and slower than she wanted.</p></article>
+<article><h4>9 − 6</h4><pre>O +3 marginal · coin
+fortune ordinary, for
+energy lively (15) · contested
+no ten · pair 1 in 100
+help: herself · trouble: others
+rarity ordinary</pre><p>She finds a move she didn't know she had just as the watcher above lets the rope slip. She's up, and the rope is lost.</p></article>
+<article><h4>19 − 16</h4><pre>O +3 marginal · coin
+fortune ordinary, for
+energy rare (35) · contested
+two tens · pair 1 in 10,000
+help and trouble: past her scale
+rarity rare</pre><p>The storm breaks on the cliff: one gust tears her loose and the next pins her to the ledge. She tops out by a hand's breadth with her pack gone, and the valley will tell it.</p></article>
+</div>
+<div class="col">
+<p>The band and the course are the same in all three, yet these are three different moments: a nudge, a scramble and a story. That's the volatility you wanted the system to see. Tamsin's real roll in the clearing trial, 3 against 14 with the negative die exploding, reads: fortune notable and against (−11), energy lively (17), leaning, one ten (the pair 1 in 1,000), help from the world and trouble from past her scale.</p>
+</div>
+</div></section>
+
+<section class="band" id="plex"><div class="wrap"><div class="col">
+<h2>Plex 0 to 4: one law at five depths, sized to the model</h2>
+<p>Each plex is the one below it with more of the reading switched on, so a fast model at plex 1 and a large one at plex 3 agree on the band. Plex 1 reads five numbers, as the plex's 5<sup>1</sup> would have it. Past that, the count is the scene's.</p>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Plex</th><th>Runs on</th><th>Numbers</th><th>Reads</th><th>Hands on</th></tr></thead>
+<tbody>
+<tr><td><b>0 oracle</b></td><td>Code alone, or any model</td><td>The two dice</td><td>Luck's band and colour</td><td>A yes, no, and or but for the world: does the rain start, is the door barred</td></tr>
+<tr><td><b>1 crude</b></td><td>A fast model (Haiku)</td><td>C, S and D, each with a phrase, and the two dice: five</td><td>E, O, band, course, colour</td><td>A band, a connective and two colours</td></tr>
+<tr><td><b>2 paired</b></td><td>A mid model (Sonnet), or a fast one with the readings computed</td><td>C, S and T split + and −, each with its phrase; D; the dice</td><td>Every dice reading (fortune, energy, shape, depth, colour, rarity), the course and the source</td><td>A reading card, as above</td></tr>
+<tr><td><b>3 derived</b></td><td>A large model (Opus) with block access</td><td>Each pair read from blocks: the passport (C), the room (S), the containing group or world (T), its members or body (B); contests side by side</td><td>Weight and texture too; one band per identity; the bite written back</td><td>A card per identity, and the cost on the record</td></tr>
+<tr><td><b>4 cascade</b></td><td>The window's resolver (GRIT)</td><td>Outcomes become forces</td><td>An individual's outcome enters its group's B, and a group's enters each member's T in the next window; GRIT 2.5's determiner becomes a T</td><td>Scales that stay coherent</td></tr>
+</tbody></table></div>
+<div class="col">
+<p>At every plex the model's work is the semantics: naming each force and choosing its integer from the anchors. The arithmetic and the readings are pure functions, done in code or read from a table in a block. The clearing trial's resolvers drifted by 1 when they did the sums themselves.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="build"><div class="wrap"><div class="col">
+<h2>What to build, in order</h2>
+<ol class="big">
+<li><b>One rules:nomad, with whole-number edges.</b> Make the apex or Brackenfoot's copy the law and have the other inherit. Write the bands as +11 and above overwhelming, +5 to +10 clear, +1 to +4 marginal, 0 stalemate, −1 to −4 minor, −5 to −10 significant and −11 and below catastrophic, which is how game-ecology.html already reads them. <span class="where">beach</span></li>
+<li><b>Say what the colour reads.</b> rules:nomad 2 should read per die, in the four classes. The clock law should read branch 2 and the reading as well as 1 and 4. <span class="where">beach</span></li>
+<li><b>Write the reading as law.</b> Give it a branch 7 of rules:nomad, or a block of its own: the pair reading, the forces by scale, the readings with their cut points, and the plex ladder. <span class="where">beach</span></li>
+<li><b>Fair dice.</b> In deterministicLuck, skip bytes 250 to 255, and stamp the version so past rolls still re-derive. <span class="where">bsp-mcp-server, pool.ts</span></li>
+<li><b>Readings in code.</b> Put a pure <code>readLuck(pos, neg)</code> beside deterministicLuck, and <code>readOutcome(E, pos, neg)</code> with it, and hand their results in every envelope and clock table. Then no resolver does the sums again. <span class="where">bsp-mcp-server</span></li>
+<li><b>Answer spine:determinacy 1.8.</b> The depth is part of what it means: each ten makes the exact roll ten times rarer, and the span carries it into the reading. <span class="where">beach, a mirror knot</span></li>
+<li><b>Mend onen-play if it continues.</b> Fix the doc's sign, name the same-sign case "luck-carried", recalibrate unexpectedness to the energy rungs, and stop halving CF into talent and skill when they're unknown. <span class="where">onen-play</span></li>
+<li><b>Test it.</b> Run a few thousand seeded windows (a ways:testing run) and check the envelope's shares against these tables. <span class="where">beach and bsp-mcp</span></li>
+</ol>
+</div></div></section>
+
+<section class="band" id="questions"><div class="wrap"><div class="col">
+<h2>Five decisions that are yours</h2>
+<ol class="big">
+<li><b>Bands.</b> Keep rules:nomad's game bands for the outcome and carry rarity beside them (my recommendation)? Or move the edges to the σ-markers, ±6 and ±15? That would cut overwhelming at a fair contest from 4.5% to 1.9%.</li>
+<li><b>Colour.</b> Per die, with an exploded die pointing to another scale, the whole above or the parts below: is that the reading you want?</li>
+<li><b>Subtle and crude.</b> Is it the shape, one force or many contending, as proposed here, or do you mean something else?</li>
+<li><b>Scale.</b> Should a larger identity's luck weigh less against its forces, since a crowd averages out? Or the same at every pscale, because the forces are already relative to the identity?</li>
+<li><b>Home.</b> rules:nomad 7, or a family of its own (function:proposal 7) with a crafted page?</li>
+</ol>
+</div></div></section>
+</main>
+
+<footer class="band alt"><div class="wrap"><div class="col">
+<p><b>Method.</b> Exact fractions in Python's standard library, with the convolution carried to 12 explosions per die (the remainder is below 10<sup>−13</sup>), checked against the closed form and against 400,000 seeded rolls of a copy of bsp-mcp's roller. The script, its results and this page are on branch <code>claude/nomad-dice-evaluation-9ll1e1</code> of pscale-commons/pscale-mcp-server, in <code>docs/proposals/2026-12-04-nomad-dice/</code>.</p>
+<p><b>Read for it.</b> On the beach: rules:nomad (the apex and Brackenfoot's), grit 2, spine:determinacy 1, project:nomad-rpg 3 and plex-framework. In bsp-mcp-server: src/tools/pool.ts, clock.ts and tiers.ts. In onen-play: the v9 interpretive matrix, its service and its Nomad docs. On happyseaurchin.com: game-ecology.html.</p>
+</div></div></footer>
+
+<script>
+{
+const Z=[-4.892, -4.86, -4.822, -4.768, -4.71, -4.653, -4.599, -4.548, -4.501, -4.458, -4.417, -4.383, -4.34, -4.281, -4.217, -4.154, -4.093, -4.037, -3.985, -3.936, -3.891, -3.852, -3.804, -3.738, -3.665, -3.593, -3.524, -3.459, -3.399, -3.343, -3.291, -3.246, -3.19, -3.112, -3.026, -2.941, -2.859, -2.781, -2.709, -2.64, -2.576, -2.521, -2.451, -2.354, -2.245, -2.135, -2.028, -1.926, -1.828, -1.735, -1.645, -1.567, -1.467, -1.323, -1.157, -0.98, -0.797, -0.611, -0.418, -0.217, -0.0, 0.217, 0.418, 0.611, 0.797, 0.98, 1.157, 1.323, 1.467, 1.567, 1.645, 1.735, 1.828, 1.926, 2.028, 2.135, 2.245, 2.354, 2.451, 2.521, 2.576, 2.64, 2.709, 2.781, 2.859, 2.941, 3.026, 3.112, 3.19, 3.246, 3.291, 3.343, 3.399, 3.459, 3.524, 3.593, 3.665, 3.738, 3.804, 3.852, 3.891, 3.936, 3.985, 4.037, 4.093, 4.154, 4.217, 4.281, 4.34, 4.383, 4.417, 4.458, 4.501, 4.548, 4.599, 4.653, 4.71, 4.768, 4.822, 4.86, 4.892];
+const $=s=>document.querySelector(s);
+const SD=Math.sqrt(3080/81);
+const P0=[90,80,71,62,53,44,35,26,17,8].map(x=>x/990);
+const pL=d=>{const a=Math.abs(d);return P0[a%10]/10**Math.floor(a/10)};
+const geL=t=>{let s=0;for(let d=t;d<t+300;d++)s+=pL(d);return s};
+const erfc=x=>{const z=Math.abs(x),t=1/(1+z/2),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r};
+const up=z=>erfc(z/Math.SQRT2)/2;
+const pdf=x=>Math.exp(-(x**2)/2)/Math.sqrt(2*Math.PI);
+const sgn=d=>d>0?'+'+d:d<0?'−'+(-d):'0';
+const pct=p=>{const x=p*100;return (x>=10?x.toFixed(1):x>=1?x.toFixed(2):x>=1e-6?x.toPrecision(2):x.toExponential(1))+'%'};
+const oneIn=p=>'1 in '+(1/p>=100?Math.round(1/p).toLocaleString('en'):(1/p).toFixed(1));
+// every pair of dice: tens, chance, span
+const V={},CELLS=[];
+for(let a=1;a<100;a++){if(a%10===0)continue;for(let b=1;b<100;b++){if(b%10===0)continue;const n=Math.floor(a/10)+Math.floor(b/10),p=10**-(n+2);V[a+b]=(V[a+b]||0)+p;if(a+b<=64&&Math.abs(a-b)<=31)CELLS.push([a,b,n,p])}}
+const geV=v=>{let s=0;for(const k in V)if(+k>=v)s+=V[k];return s};
+const rungV=v=>v<=9?'calm':v<18?'lively':v<29?'notable':v<43?'rare':v<61?'extraordinary':'legendary';
+const rungL=a=>a<6?'ordinary':a<15?'notable':a<27?'rare':a<43?'extraordinary':'legendary';
+function tip(fig,px,py,lines){const t=fig.querySelector('.tip');t.replaceChildren(...lines.map((l,i)=>{const e=document.createElement(i?'div':'b');e.textContent=l;return e}));t.hidden=false;const fw=fig.clientWidth,tw=t.offsetWidth,th=t.offsetHeight;let X=px+14;if(X+tw>fw)X=px-14-tw;t.style.left=Math.max(0,X)+'px';t.style.top=Math.max(0,Math.min(py-th-12,fig.clientHeight-th))+'px'}
+const hide=fig=>{fig.querySelector('.tip').hidden=true};
+const pos=(s,e)=>{const r=s.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+
+// 1: the chance of each luck against the bell
+const f1=$('#c1');
+function draw1(){
+ const s=f1.querySelector('svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const nar=W<520,R=nar?20:30,m={l:nar?36:44,r:10,t:26,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const x=d=>m.l+(d+R+.5)/(2*R+1)*iw,ym=.095,y=p=>m.t+(1-p/ym)*ih,bw=iw/(2*R+1)*.72;
+ let g='<g class="grid">';
+ for(let v=0;v<=.08001;v+=.02)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/>`;
+ g+='</g>';
+ for(let v=0;v<=.08001;v+=.02)g+=`<text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`;
+ [[6,'1σ'],[15,'2σ'],[27,'3σ']].forEach(([d,k])=>{if(d<=R)[d,-d].forEach(e=>{g+=`<line class="mark" x1="${x(e)}" x2="${x(e)}" y1="${m.t-6}" y2="${m.t+ih}"/><text class="mk" x="${x(e)}" y="${m.t-11}" text-anchor="middle">${nar?k:sgn(e)+' '+k}</text>`})});
+ for(let d=-R;d<=R;d++){const p=pL(d),X=x(d)-bw/2,Y=y(p),h=m.t+ih-Y,r=Math.min(2,bw/2,h/2);g+=`<path class="bar" data-d="${d}" d="M${X},${m.t+ih}V${Y+r}q0,${-r} ${r},${-r}h${bw-2*r}q${r},0 ${r},${r}V${m.t+ih}Z"/>`}
+ const pts=[];for(let d=-R-.5;d<=R+.5;d+=.25)pts.push(x(d).toFixed(1)+','+y(pdf(d/SD)/SD).toFixed(1));
+ g+=`<polyline class="bell" points="${pts.join(' ')}"/>`;
+ g+=`<line class="axis" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}"/>`;
+ for(let d=-R;d<=R;d+=nar?10:5)g+=`<text class="tick" x="${x(d)}" y="${m.t+ih+17}" text-anchor="middle">${sgn(d)}</text>`;
+ g+=`<text class="axt" x="${m.l+iw/2}" y="${H-3}" text-anchor="middle">luck = positive die − negative die</text>`;
+ g+=`<rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/>`;
+ s.innerHTML=g;
+ const hit=s.querySelector('.hit');let on=null;
+ hit.onpointermove=e=>{const[px,py]=pos(s,e);const d=Math.max(-R,Math.min(R,Math.round((px-m.l)/iw*(2*R+1)-R-.5)));if(on)on.classList.remove('on');on=s.querySelector(`.bar[data-d="${d}"]`);on.classList.add('on');const p=pL(d);tip(f1,px,py,[`Luck ${sgn(d)}`,`Dice: ${pct(p)}, ${oneIn(p)}`,`Bell: ${pct(pdf(d/SD)/SD)}`,`σ-equivalent ${Z[d+60].toFixed(2)}`])};
+ hit.onpointerleave=()=>{if(on)on.classList.remove('on');hide(f1)};
+}
+const ro1=new ResizeObserver(draw1);ro1.observe(f1.querySelector('svg'));
+
+// 2: tails on a log scale
+const f2=$('#c2');
+function draw2(){
+ const s=f2.querySelector('svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const nar=W<520,T=nar?45:60,m={l:nar?58:68,r:nar?30:44,t:14,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const x=t=>m.l+t/T*iw,y=p=>m.t+Math.min(7,-Math.log10(p))/6*ih;
+ const labs=['100%','10%','1%','0.1%','0.01%','0.001%','0.0001%'];
+ let g=`<defs><clipPath id="k2"><rect x="${m.l}" y="${m.t-2}" width="${iw+2}" height="${ih+2}"/></clipPath></defs><g class="grid">`;
+ for(let e=0;e<=6;e++)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(10**-e)}" y2="${y(10**-e)}"/>`;
+ g+='</g>';
+ for(let e=0;e<=6;e++)if(!nar||e%2===0)g+=`<text class="tick" x="${m.l-6}" y="${y(10**-e)+4}" text-anchor="end">${labs[e]}</text>`;
+ [1,2,3,4].forEach(k=>{const p=up(k);g+=`<line class="srule" x1="${m.l}" x2="${W-m.r}" y1="${y(p)}" y2="${y(p)}"/><text class="tick" x="${W-m.r+4}" y="${y(p)+4}">${k}σ</text>`});
+ const bp=[];for(let t=0;t<=T;t+=.5){const p=up((t-.5)/SD);bp.push(x(t).toFixed(1)+','+y(p).toFixed(1));if(p<1e-7)break}
+ g+=`<g clip-path="url(#k2)"><polyline class="bell d" points="${bp.join(' ')}"/>`;
+ const dp=[];for(let t=0;t<=T;t++)dp.push(x(t).toFixed(1)+','+y(geL(t)).toFixed(1));
+ g+=`<polyline class="dline" points="${dp.join(' ')}"/></g>`;
+ [6,15,27,43].forEach(t=>{if(t<=T){const X=x(t),Y=y(geL(t));g+=`<circle class="dot" cx="${X}" cy="${Y}" r="5"/><text class="lab c" x="${X+8}" y="${Y-8}">${t}</text>`}});
+ const td=nar?34:35,tb=nar?21:22;g+=`<text class="lab" x="${x(td)}" y="${y(geL(td))-12}">dice</text><text class="lab" x="${x(tb)-10}" y="${y(up((tb-.5)/SD))}" text-anchor="end" style="fill:var(--bell)">bell</text>`;
+ g+=`<line class="axis" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}"/>`;
+ for(let t=0;t<=T;t+=nar?15:10)g+=`<text class="tick" x="${x(t)}" y="${m.t+ih+17}" text-anchor="middle">${t}</text>`;
+ g+=`<text class="axt" x="${m.l+iw/2}" y="${H-3}" text-anchor="middle">luck t or more</text><line class="cross" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" visibility="hidden"/>`;
+ g+=`<rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/>`;
+ s.innerHTML=g;
+ const hit=s.querySelector('.hit'),cr=s.querySelector('.cross');
+ hit.onpointermove=e=>{const[px,py]=pos(s,e);const t=Math.max(0,Math.min(T,Math.round((px-m.l)/iw*T)));cr.setAttribute('x1',x(t));cr.setAttribute('x2',x(t));cr.setAttribute('visibility','visible');const p=geL(t),b=up((t-.5)/SD);tip(f2,px,py,[`Luck +${t} or more`,`Dice: ${pct(p)}, ${oneIn(p)}`,`Bell: ${pct(b)}`,`Dice ÷ bell: ${(p/b)>=100?Math.round(p/b).toLocaleString('en'):(p/b).toFixed(2)}×`])};
+ hit.onpointerleave=()=>{cr.setAttribute('visibility','hidden');hide(f2)};
+}
+const ro2=new ResizeObserver(draw2);ro2.observe(f2.querySelector('svg'));
+
+// 3: every roll as a tile, net across and span up
+const f3=$('#c3');
+function draw3(){
+ const s=f3.querySelector('svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const nar=W<520,R=nar?20:30,VM=nar?44:64,m={l:nar?30:40,r:nar?42:58,t:28,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const x=l=>m.l+(l+R+1)/(2*R+2)*iw,y=v=>m.t+(1-v/VM)*ih;
+ let g='<g class="grid">';
+ for(let v=0;v<=VM;v+=10)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/>`;
+ g+='</g>';
+ for(let v=0;v<=VM;v+=nar?20:10)g+=`<text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ for(const[a,b,n]of CELLS){const l=a-b,v=a+b;if(Math.abs(l)>R||v>VM-1)continue;g+=`<path class="tile t${Math.min(n,4)}" d="M${x(l-1).toFixed(1)},${y(v).toFixed(1)}L${x(l).toFixed(1)},${y(v+1).toFixed(1)}L${x(l+1).toFixed(1)},${y(v).toFixed(1)}L${x(l).toFixed(1)},${y(v-1).toFixed(1)}Z"/>`}
+ g+=`<path class="tile on" fill="none" d="" visibility="hidden"/>`;
+ [[18,'1σ'],[29,'2σ'],[43,'3σ'],[61,'4σ']].forEach(([v,k])=>{if(v<VM)g+=`<line class="srule" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${W-m.r+4}" y="${y(v)+4}">${nar?k:k+' '+v}</text>`});
+ const ux=iw/(2*R+2),uy=ih/VM,rr=Math.max(6,Math.min(ux,uy)*1.5);
+ [[4,1],[9,6],[19,16]].forEach(([a,b])=>{const X=x(a-b),Y=y(a+b);g+=`<circle class="ring" cx="${X}" cy="${Y}" r="${rr}"/><text class="lab" x="${X+rr+5}" y="${Y+4}">${a} − ${b}</text>`});
+ g+=`<line class="axis" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}"/>`;
+ for(let l=-R;l<=R;l+=10)g+=`<text class="tick" x="${x(l)}" y="${m.t+ih+17}" text-anchor="middle">${sgn(l)}</text>`;
+ g+=`<text class="axt" x="${m.l+iw/2}" y="${H-3}" text-anchor="middle">net = positive − negative</text><text class="axt" x="${m.l-6}" y="13">span = positive + negative ↑</text>`;
+ g+=`<rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/>`;
+ s.innerHTML=g;
+ const hit=s.querySelector('.hit'),hl=s.querySelector('.tile.on');
+ hit.onpointermove=e=>{const[px,py]=pos(s,e);const l=(px-m.l)/iw*(2*R+2)-R-1,v=(1-(py-m.t)/ih)*VM,a=Math.round((v+l)/2),b=Math.round((v-l)/2);
+  if(a<1||b<1||a%10===0||b%10===0||Math.abs(a-b)>R||a+b>VM-1){hl.setAttribute('visibility','hidden');hide(f3);return}
+  const L=a-b,S=a+b,n=Math.floor(a/10)+Math.floor(b/10);
+  hl.setAttribute('d',`M${x(L-1)},${y(S)}L${x(L)},${y(S+1)}L${x(L+1)},${y(S)}L${x(L)},${y(S-1)}Z`);hl.setAttribute('visibility','visible');
+  tip(f3,px,py,[`${a} − ${b}`,`Net ${sgn(L)}, span ${S}`,`${['No ten','One ten','Two tens','Three tens'][n]||n+' tens'}: this pair ${oneIn(10**-(n+2))}`,`A span this large: ${pct(geV(S))} (${rungV(S)})`,`Fortune ${rungL(Math.abs(L))}`])};
+ hit.onpointerleave=()=>{hl.setAttribute('visibility','hidden');hide(f3)};
+}
+const ro3=new ResizeObserver(draw3);ro3.observe(f3.querySelector('svg'));
+
+// table views
+$('#tabA tbody').innerHTML=[...Array(31).keys(),35,40,43,45,50].map(d=>{const g=geL(d);return`<tr><td class="n">${sgn(d)}</td><td class="n">${pct(pL(d))}</td><td class="n">${pct(g)}</td><td class="n">${oneIn(g)}</td><td class="n">${pct(up((d-.5)/SD))}</td><td class="n">${Z[d+60].toFixed(2)}</td></tr>`}).join('');
+$('#tabB tbody').innerHTML=[2,3,5,7,9,10,12,15,17,18,20,22,25,28,29,32,35,40,42,43,50,60,61].map(v=>`<tr><td class="n">${v}</td><td class="n">${pct(V[v]||0)}</td><td class="n">${pct(geV(v))}</td><td>${rungV(v)}</td></tr>`).join('');
+
+// copy
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{const src=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(src.textContent);b.textContent='Copied'}catch(err){b.textContent='Select the text to copy'}setTimeout(()=>{b.textContent='Copy the fix'},1800)});
+}
+</script>
+</body>
+</html>
