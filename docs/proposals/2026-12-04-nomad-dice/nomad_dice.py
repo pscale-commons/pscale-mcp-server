@@ -312,6 +312,60 @@ res["bands_sigma"] = band_table(band_sigma, range(-20, 21))
 res["abs_luck_mean"] = sum(abs(d) * p for d, p in Lf.items())
 res["P_abs_le"] = {t: sum(p for d, p in Lf.items() if abs(d) <= t) for t in (3, 5, 8, 9, 10, 15, 20)}
 
+# ── David's decisions, 4 December 2026 ───────────────────────────────────────
+# Colour per die, by scale (decision 2): the last face says where at the
+# identity's own scale (1-3 the world, 4-6 others, 7-9 the self); each ten the
+# die rolled carries its colour one scale past the identity's own, the positive
+# die's to the whole above, the negative die's to the parts below.
+res["colour_by_scale"] = {"own scale, each of the world, others, the self": 0.3,
+                          "one scale past": 0.09, "two scales past": 0.009, "three or more": 0.001,
+                          "a roll with at least one die past its scale": 1 - 0.9 ** 2}
+
+# The exchange between scales (decision 4): ten to one, between neighbours only.
+# Down: an event above whose determinacy is d presses on every act within it as
+# T = 10 d. With nothing else in play an act beats it on a luck of 10 d + 1 or
+# more, which the decade law makes exactly (5/11) 10^-d.
+def tail_closed(t):
+    return sum(closed_L(x) for x in range(t, t + 400))
+exch = []
+for d in range(0, 10):
+    exact = Fr(5, 11) / 10 ** d
+    assert abs(float(tail_closed(10 * d + 1)) / float(exact) - 1) < 1e-12, d
+    exch.append({"d": d, "P_overturn": float(exact), "exact": f"5/11 x 10^-{d}", "one_in": float(1 / exact),
+                 "P_stalemate": float(closed_L(10 * d)), "T": 10 * d})
+res["exchange_overturn"] = exch
+
+# Up: an act's outcome reaches the event above, while that is still open, as
+# B = sign(O) floor((|O| - 1) / 10): only an overwhelming or catastrophic act
+# (|O| >= 11) reaches up, one for each ten past ten.
+def reach(O):
+    return 0 if abs(O) <= 10 else (1 if O > 0 else -1) * ((abs(O) - 1) // 10)
+assert [reach(o) for o in (10, 11, 20, 21, -11, -21)] == [0, 1, 1, 2, -1, -2]
+res["reach_chance"] = [{"E_own": E, "P_reach_up": tail_ge(Lf, 11 - E), "P_reach_down": tail_ge(Lf, 11 + E)}
+                       for E in (0, 3, 5, 6, 8, 10)]
+# at a knife edge above (the event above at E = 0), one act's reach tips it
+res["knife_edge_with_B"] = [{"B": B, "P_win": tail_ge(Lf, 1 - B), "P_stalemate": Lf.get(-B, 0.0),
+                             "P_lose": 1 - tail_ge(Lf, -B)} for B in (0, 1, 2, 3)]
+# the brigands: their raid failed at -2, so each brigand's act within it is
+# pressed by T = -20; an ordinary act (D 5) by a novice (C 4), a competent hand
+# (C 8) and a master (C 16) wins through on a luck of 1 - E or more
+res["brigands"] = [{"C": C, "E": C - 5 - 20, "luck_needed": 1 - (C - 5 - 20),
+                    "P_win_through": tail_ge(Lf, 1 - (C - 5 - 20))} for C in (4, 8, 12, 16, 20)]
+# the cut throat: a master (C 16) at a hard act (D 10) inside a battle at a knife
+# edge (T = 0): E = +6, overwhelming (O >= 11) on a luck of 5 or more
+res["cut_throat"] = {"E": 6, "P_overwhelming": tail_ge(Lf, 5), "P_succeeds": tail_ge(Lf, -5),
+                     "battle_P_win_before": tail_ge(Lf, 1), "battle_P_win_after_B1": tail_ge(Lf, 0)}
+
+# Rarity in a contest (decision 1's note): two lucks against each other read
+# against the contest's own markers, 9, 19, 33, 51, not one roll's.
+C_CUTS = [m["marker_int"] for m in res["contest"]["sigma_markers"]]
+assert C_CUTS == [9, 19, 33, 51], C_CUTS
+csh = [0.0] * 5
+for d, p in L2.items():
+    csh[rung(abs(d), C_CUTS)] += p
+res["contest"]["rung_cuts"] = C_CUTS
+res["contest"]["rung_share"] = csh
+
 # what the page draws
 res_chart = {
     "sd": sdL,
