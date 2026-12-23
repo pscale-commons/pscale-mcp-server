@@ -38,6 +38,21 @@ A couplet is a private line between two people with no end to it (`function:coup
 
 **What goes:** credits, gifts, balances and the mint inside SAND, and the signed chain. **What stays:** tickets, experience points, and money worked out at the shore.
 
+## People only
+
+David, the same afternoon: "I like the idea of an organic only network … it requires a human to ratify the shell is 'theirs' then the human who invites them is responsible … just simple human to human is enough."
+
+The rule already stands on the beach. `sed:humans`, founded 13 October 2026, counts a person when someone already counted vouches for them, back to the beach's keeper, and anyone counted may vouch. A name written into it by itself counts for nothing. It holds two seats, because it asks three acts of each person (a vouch in a grain, an acceptance in the grain, a seat in the sed) and nothing reads it. David vouched for four people that day, and one of the four vouched for another; only one did all three.
+
+**The couplet is the vouch.** Whoever starts or answers one is asked once: is this a person you know, and do you answer for them? A yes is one more place on that couplet's entry in the person's own list, `couplet:<handle>`, which only they can write.
+
+- **Counted:** everyone reached from the keeper along couplets where each list answers for the other. It is worked out on read, so there is no seat to take.
+- **An AI's own handle** holds no couplet that counts. One set up for an agent works as a private line and vouches for nobody.
+- **Taken back** by one line in one's own list. A person stays while someone else counted answers for them; the keeper can set a person aside, and whoever came in only through them goes too.
+- **It says who answers for a person,** never whose hands typed.
+
+What counts is the values, and so SQ: only between people in the chain. Every block stays as open as before.
+
 ## What was tried
 
 | Trial | Result |
@@ -46,12 +61,14 @@ A couplet is a private line between two people with no end to it (`function:coup
 | The same with signed hands (`4-values-with-signatures.ts`) | 17 sealed lines, none readable by a stranger; a forged hand caught |
 | Volume 3's passes on values, 300 invented teams of eight, five seeds | settled every time, in seven passes at most |
 | Money put in the wrong hands in those teams | SQ 5%, adding values up 4.5%, equal shares 18% |
+| Who is counted, read from the lists alone (`7-who-is-counted.ts`) | an agent's couplet and a person who wrote themselves in both left out; nobody could write in another's list; one person set aside took out only whoever hung from them |
+| Volume 3's passes, unchanged, in communities where passes travel along couplets, 200 of each size (`8-the-book-in-a-community.ts`) | at five or six passes a person, settled in 97 to 100 of 100 among 6 to 25 people and in 85 among 60; at about two a person, in 68 to 90, and in 12 to 36 of 100 someone others had thanked fell to nothing |
 
 ## Where it is weak
 
 - **Two people who praise only each other** gain about 18 points of a team's pot under SQ, against 8 by adding values up. Values have to stand in the open, where the rest of the team sees them.
-- **Over everyone at once, SQ can be bought.** One cheat with forty made-up accounts came first of 51. Read outward from one person's own thanks, the cheat's share was nil, and about 0.01 if one honest person was fooled. That is what the trust network is for.
-- **The book's passes need two small additions outside a team.** One helper and eight people helped swing for ever; four thank-yous among five people drain to nothing. Going half way at each pass, and having whoever has thanked nobody pass what they receive back to everyone alike, settles both and leaves a team's answer as it was.
+- **Over everyone at once, SQ can be bought.** One cheat with forty made-up accounts came first of 51. The people-only chain is the guard: forty fakes brought in by one counted person still put them first in 97 of 100 runs, but all forty-one hang from that one person and went together once they were set aside.
+- **A thin topic can drop someone.** The original algorithm stands as it is. Where there are few passes, one more mark from each person, to the community as a whole, settled 99 of 100 or more at every size tried.
 - **SQ shares out better than it recommends.** For what to read first, a plain average of values from people you trust agreed better with true worth (0.76 against 0.36).
 - **A tag is public.** It shows who passed what thing to whom, never the words.
 
@@ -59,10 +76,12 @@ These are invented people. Nothing here shows how real ones will use it.
 
 ## What building it takes
 
-1. The pass and the value written as instructions beside `function:couplet`, and a real trial between a few people. No code.
-2. The connector: one call to pass, one to value, one to read a thing's community; `forward` sealing its words; a couplet counting wherever an accepted grain counts now. `sand-v2` archived and re-voiced.
-3. `/social-brain`: couplets beside the old grains, passes and values drawn on them.
+1. People only, the pass and the value, written as instructions beside `function:couplet`, and a real trial between three or four people. No code.
+2. The connector: one call to pass, one to value, one to read a thing's community with the book's SQ among the people counted; `forward` sealing its words; a couplet counting wherever an accepted grain counts now. `sand-v2` archived and re-voiced; `sed:humans` read from the couplets.
+3. `/social-brain`: the people's couplets, passes and values drawn on it.
 4. `weigh.js`: values, SQ among makers, and the hands as bringers.
+
+Grains stay for tickets, and for agents.
 
 ## Running the scripts
 
