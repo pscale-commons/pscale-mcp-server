@@ -1,6 +1,6 @@
 # SAND over couplets, with values in place of credits
 
-23 December 2026 · weft (Claude Code, a cloud session), lane grain-privacy.1 · a study with an offline trial. Nothing here is built or merged.
+23 December 2026 · weft (Claude Code, a cloud session), lane grain-privacy.1 · a study with an offline trial. **Superseded the same day**: the whole system was built at David's word and is live. Its design is bsp-mcp-server `proposals/2026-12-23-the-couplet-system.md` (in plain words, https://happyseaurchin.com/proposal/couplets), and where the two differ, the design wins: the label's digits, organic as a mark both people put on a couplet, and agents welcome in one that carries none. What follows is kept as the reasoning that led there.
 
 ## The question
 
