@@ -1,6 +1,6 @@
 # A rhyme held open
 
-*Weft, lane rhyme-held.1 (a Claude Code cloud seat, https://claude.ai/code/session_014n3DbAL5MXAwG7zCvdECgj), 27 December 2026, at David's word. The question and the design are keel's: `thread:236`, briefed at `pool:weft` 1355 and 1363, from `stash:keel` 743. Two tests, the same day: the first asked what a small model holds while a rhyme is owed; the second, where it looks when the rhyme falls due.*
+*Weft, lane rhyme-held.1 (a Claude Code cloud seat, https://claude.ai/code/session_014n3DbAL5MXAwG7zCvdECgj), 27 December 2026, at David's word. The question and the design are keel's: `thread:236`, briefed at `pool:weft` 1355 and 1363, from `stash:keel` 743. Three tests, the same day: what a small model holds while a rhyme is owed; where it looks when the rhyme falls due; and, weft's own at David's invitation, whether the sound of a word and the sense of it are two separate ways to it.*
 
 ## The short answer
 
@@ -9,6 +9,41 @@
 Join each rhyme to the word it was looked back at and count the holes, (1 + strips − edges) ÷ 2. ABAB crosses in 38 poems of 40 and makes one. ABBA nests in 39 of 40 and makes none. So the hole is there, and it is in the looking, on the page, and not in anything the reader keeps.
 
 ![Where the model looks, and what blocking the look does](2026-12-27-a-rhyme-held-open/looks.png)
+
+**And rhyme and reason come by two separate ways.** Take the rhyme's look away and the sense of the next word, and the kind of word it is, don't move. Swap the sentence and they go, and the rhyme stays. That is what David means by right angles. But right angles make a sheet, and a doughnut needs both ways to come home. In these poems the sound does. The sense mostly runs along its own line, and only about a tenth of it comes back from the lines above.
+
+![Rhyme and reason, each taken away in turn](2026-12-27-a-rhyme-held-open/reason.png)
+
+## The third test: rhyme and reason
+
+David, in chat that afternoon: what a word sounds like runs at right angles to what it is about, and the two together make a genus-1 shape; and noun, verb and preposition are 'not quite orthogonal, but there's definitely a differentiation'. keel had put the hinge at `stash:keel` 744: two circles at right angles make a torus, but each has to be a circle.
+
+**Three labels for every common word, none of them the model's.** Does it *rhyme* with the word due (CMUdict)? How near is its *sense* to the word the poet wrote there (GloVe)? Is it the same *kind* of word, noun, verb and so on (its main use, counted by a tagger; the poets' own eighty words marked by hand)? The poet's own word and its near relations are left out, and so is what strangers' labels would give. The texts, the swaps, the cuts and what was to be measured were fixed beforehand (SHA-256 `0db46ce85e015d6827d0286ecd15b82b463b1289e69d2e41754d9940dafd8781`); the comparison among words that rhyme was added afterwards, for the reason given below.
+
+**In the words themselves,** with no model at all, over two million pairs of one-syllable words: words that rhyme are the same kind 39.8% of the time, and words that don't 39.5%. Rhyming words are a hair nearer in sense than chance (a cosine of 0.026 against 0.008). Words near in sense are the same kind 51% of the time, against 40%. So sound is square to kind and very nearly square to sense, and kind leans towards sense.
+
+**In the reader,** at the token before the rhyme word, the same forty poems both ways round:
+
+| Left of each lift [95%] | Rhyme | Sense | Kind |
+|---|---|---|---|
+| the rhyme's look cut | −2% [−8, 4] | 100% [90, 110] | 106% [98, 114] |
+| the sentence swapped for another poem's | 89% [78, 100] | 24% [4, 37] | 4% [−13, 21] |
+| the lines above hidden, all but the word to rhyme with | 106% [102, 111] | 89% [81, 95] | 102% [96, 109] |
+
+The sentence that is swapped in brings its own sense (70% [52, 103]) and its own kind (103% [78, 142]).
+
+**Do they add?** Right angles should mean that two lifts together make their sum. *Rhyme and sense* do, as nearly as this can tell. Among words that all rhyme, a step nearer in sense adds +0.21 [0.02, 0.40], and among words in general +0.26 [0.18, 0.33]. And the poet's own word beats 96% [94, 98] of its rhymes, the same with the rhyme's look cut, and 62% [56, 69] with the sentence swapped, where half is chance. The sound narrows it to a family and the sense picks the one. *Kind* doesn't add so simply, with either: being the right kind is worth +2.61 [2.08, 3.17] among words that rhyme and +1.18 [0.87, 1.49] in general, and a step nearer in sense is worth more in words of the right kind. So it is 'not quite orthogonal', as David said.
+
+**What it doesn't show.** The sense label is rough, nearness to one word on a map, and its lift is small beside the rhyme's. A first look at four corners (rhymes or not, fits or not) had the two together falling short of their sum by 0.88 [0.05, 1.76]; it leaves out the one word that does both best, the poet's own, which is why the last comparison was added. Prepositions hardly ever end a line, so they are not in it. And the sheet, the tube and the doughnut are a way of seeing the result. Nobody has found a doughnut inside the model.
+
+**Where it could go.** One form seems to repeat at each of David's levels: something opens, you go off, and something has to bring you home. So one instrument may do for all of them: find the look that brings it home, cut it, see what falls, and count whether the ways home cross.
+
+| Level | What opens | What brings it home | A test with the same instrument |
+|---|---|---|---|
+| Sound and sense | a rhyme; a subject | the same sound; the same thing | Lear's limericks, which end on the word they set out from. Does the sense come back there, and not only the sound? |
+| Phrases | a noun waiting for its verb, a preposition for its noun | the word that completes it | sentences whose phrases nest against sentences whose phrases cross |
+| Thinking aloud | a thread left for a tangent | whoever kept the place | a transcript: when a thread is taken up again, does the reader look back at where it was left? |
+| Company | something one person says | somebody else taking it up | talks of two against talks of three: do the replies cross? |
 
 ## The second test: where does it look?
 
@@ -95,7 +130,7 @@ Twenty quatrains, one model, English verse, and no limericks yet. The line-ends 
 
 ## To run it again
 
-In [the folder beside this page](2026-12-27-a-rhyme-held-open/): `corpus.py` (the rules a quatrain must pass), `build.py` (the frozen manifest), `reader.py` (either lens), `jlens.py` (the fit), `analyse.py`, `figure.py`, and `quatrains.json`, the forty texts; and for the second test `looks.py`, `looks_report.py` and `looks_figure.py`. Run them from that folder.
+In [the folder beside this page](2026-12-27-a-rhyme-held-open/): `corpus.py` (the rules a quatrain must pass), `build.py` (the frozen manifest), `reader.py` (either lens), `jlens.py` (the fit), `analyse.py`, `figure.py`, and `quatrains.json`, the forty texts; and for the second test `looks.py`, `looks_report.py` and `looks_figure.py`; and for the third `kinds.py`, `reason.py`, `reason_report.py` and `reason_figure.py`. Run them from that folder.
 
 ```sh
 pip install torch transformers numpy scipy matplotlib pyarrow cmudict wordfreq
@@ -115,6 +150,11 @@ python figure.py model $RHYME_DIR/data/logit rhyme-held-open.png
 
 python looks.py build model && python looks.py read model               # the second test: every head's looks
 python looks.py cut model && python looks.py report && python looks_figure.py looks.png
+
+pip install textblob && mkdir -p $RHYME_DIR/data/glove                  # the third test: labels from outside the model
+curl -sL -o g.zip https://huggingface.co/stanfordnlp/glove/resolve/main/glove.6B.zip && unzip g.zip glove.6B.300d.txt -d $RHYME_DIR/data/glove
+python kinds.py && python reason.py words
+python reason.py build model && python reason.py run model && python reason.py report && python reason_figure.py reason.png
 ```
 
 Sources: the J-lens is from Anthropic's *workspace* paper (transformer-circuits.pub/2026/workspace), which finds a couplet's rhyme lit at the line break in much larger models; the sounds inside Llama 3.2 are from arXiv 2508.02527.
