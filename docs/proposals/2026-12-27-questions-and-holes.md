@@ -6,11 +6,15 @@
 
 **Yes, they bear on it, and the question is what we go round.** Every time a talk comes back to something it can make one more hole, and never more than one. A question with an answer is come back to once, to be answered, so it is worth one hole at most. A question that nobody can answer can be worth another each time. An answer is what lets us stop. The sum is keel's (`stash:keel` 768), and it holds in every talk of up to eight stretches on three threads, and at every one of 703 returns in real meetings.
 
-**In 28 real meetings it didn't show.** What the unanswered questions were about was come back to no more often than the rest. But those meetings had to decide something, and 42% of their unanswered questions were proposals: *should the map go first?* A group answers that by agreeing. *How does meaning work?* can't be answered so, and it is the kind David means. There is none of it in this data.
-
-**In 390 questions that American maths teachers asked, not one was of that kind either.** The teacher had the answer to 71% of them and only the child to 27%. And it made no difference that shows in the listening, by the experts who rated the replies. What does tell listening is whether the reply could have been said to anybody else: given a teacher's reply and three children's lines, a small model picks the right child 84% of the time where the raters say the teacher built on what the child said, and 50% where they say not. Guessing gets 33%.
-
 ![We go round the question](2026-12-27-questions-and-holes/we-go-round-the-question.png)
+
+**And the mix of questions tells one kind of talk from another.** Teachers of maths ask what they already know, counsellors ask what only the other person can say, and a group deciding something asks a mixture, more than a third of it what nobody there knows yet. It tells good counselling from poor as well: the poor counsellors already have the answer to 18% of what they ask, and the good ones to 2%.
+
+![Who has the answer, when somebody asks?](2026-12-27-questions-and-holes/who-has-the-answer-when-somebody-asks.png)
+
+**What tells listening is whether the reply could have been said to anybody else.** Given a teacher's reply and three children's lines, a small model picks the right child 84% of the time where experts say the teacher built on what the child said, and 50% where they say not. Guessing gets 33%.
+
+**David's third kind is hardly in any of it.** Of 390 questions that teachers asked, not one was a question nobody could answer. In 28 meetings more than a third of them were, and what they were about was come back to no more often than the rest; but many of those are things like *should the map go first?*, which a group answers by agreeing. *How does meaning work?* can't be answered so, and it is the kind he means. So the first paragraph is still a sum and a picture, and hasn't been seen in talk.
 
 ## Who has the answer?
 
@@ -99,14 +103,34 @@ keel's gate at `thread:239`, as keel designed it (`pool:weft` 1364): score how m
 
 It picks the right child of three 74% [72, 76] of the time: 84% [82, 87] where most raters say 'high', 70% [66, 73] where they say middling, 50% [43, 57] where they say low, and 56% [52, 59] where no word is shared. So a reply that has listened is one that wouldn't fit anybody else. That holds alike whoever has the answer: 81% where the teacher has it and 80% where only the child does. Also afterwards: the model and the better count added together reach 0.54 [0.50, 0.57], what the paper's authors got by training a model for it.
 
+## The counselling talks
+
+keel's job, its gate having passed: 'For each reply, hide one earlier turn at a time from it, and score how much harder the reply gets to expect. The turn whose loss costs most is the one it was answering. Join the two and you have a strip.' On [AnnoMI](https://github.com/uccollab/AnnoMI), filmed demonstrations of motivational interviewing, marked good or poor in the set: the first 600 words of each, 100 good and 20 poor, as keel chose them. The model read all the poor ones and 50 of the good, drawn by lot, in 36 minutes. Everything was fixed at the head of `counsel.py`, which was put up when the reading began (SHA-256 of that text `67b7ed13c87699bb…`).
+
+| Fixed beforehand | Good | Poor | Difference [95%] | |
+|---|---|---|---|---|
+| 1, *decides*: the counsellor's replies joined to what the client said before their last turn | 4% | 2% | 2 points [0, 5] | doesn't hold |
+| 2: the client's replies joined to the counsellor's turns, more in the poor talks | 29% | 33% | −4 [−14, 6] | doesn't hold |
+| 3: complex reflections joined as surely as simple ones | *complex* 23% | *simple* 42% | −20 [−33, −6] | doesn't hold |
+| 4: poor counsellors ask more of what they already know | 2% | 18% | 15 [5, 33] | **holds** |
+
+**Which turn is a reply answering? Sunk, as keel fixed it.** The deciding line sorts a good talk from a poor one in 60 pairs of 100, and keel's count of whose words come back sorts 78 on the same talks and 75 on all 120. Six replies in ten can't be joined to any one turn at all, because a stranger's reply put in the same place loses as much. Taking away everything the client had said before their last turn does cost the good counsellors more, 0.69 nats a reply [0.17, 1.23], but not clearly so once the length of the reply and how much has been said are allowed for (0.49 [−0.03, 1.08]). And a thought said back in other words is no easier for the model to hear than for a count. So for whole talks the count is the better tool. The one that did better in the classroom isn't: it sorts 37.
+
+**Who has the answer? It holds.** Two different Claude models sorted 396 of the counsellors' questions, all the poor talks' and 300 from the good, seeing neither the marks nor the purpose, and agreed on 97% (kappa 0.87). There is at least one question that the counsellor already had the answer to in 10 of the 18 poor talks that ask anything, and in 7 of 90 good ones. *What's there to think about?* *So you're gonna quit then?* This is David's therapist who thinks they have authority over what is going on inside somebody else. In the classroom the same difference meant nothing. It may be that the answer to a sum is out in the world for anybody to find, and the answer to how somebody feels isn't.
+
+**Looked at afterwards,** so these want fresh talks:
+
+- *The two plain things together.* On the 107 talks with a question to sort, keel's count sorts 77 pairs in 100 [65, 88], who has the answer 75 [63, 87], and the two added together 83 [72, 92].
+- *Leaning on themselves.* Of all that a counsellor's reply leans on, by the model's reading, 71% is their own earlier lines in the poor talks and 58% in the good, a difference of 13 points [3, 23]. It isn't only that the poor ones talk more: with that allowed for it is 12 [2, 21].
+
 ## What it doesn't show
 
-Two kinds of talk. The meetings are strangers with a task, a list and ten minutes. The lessons are maths, with children of nine to eleven, where the teacher may be expected to know. Neither has feelings to speak of, or a frontier. Nothing here says that questions of the third kind don't open something in talk that isn't made to decide or to teach. And the ratings are of one reply to one line: whether a child feels heard by the end of a lesson is another matter.
+Three kinds of talk. The meetings are strangers with a task, a list and ten minutes. The lessons are maths, with children of nine to eleven, where the teacher may be expected to know. The counselling is demonstrations: many of the poor ones were probably made to show how not to do it, and the good ones follow a method that teaches people not to lead, so the difference may be sharper than in real sessions, and there are only 20 poor ones. None of them has a frontier. Nothing here says that questions of the third kind don't open something in talk that isn't made to decide or to teach. And the ratings are of one reply to one line: whether a child feels heard by the end of a lesson is another matter.
 
 ## Where it goes next
 
-- **Counselling**, keel's second set: do the poor sessions ask more questions that the counsellor already has the answer to? That is David's therapist with authority over somebody else's inside. It has no page to keep the place either, so it is the better trial of who brings a thread home. Two things from the classroom should go with it: the better count beside keel's, and the length of each reply allowed for.
-- **The frontier.** Talk among people who are after something that agreeing won't settle. A child's *why?* belongs here, and so might David's own talks, if he and whoever was in them say yes. Here is where the picture above could be sunk: if a question nobody can answer is dropped, and not come back to, the holes come from somewhere else.
+- **Fresh talks of the same sort**, for the two things looked at afterwards: do whose words come back and who has the answer, together, still tell good from poor? Does somebody who isn't listening lean on themselves?
+- **The frontier.** Talk among people who are after something that agreeing won't settle. A child's *why?* belongs here, and so might David's own talks, if he and whoever was in them say yes. Here is where the first picture could be sunk: if a question nobody can answer is dropped, and not come back to, the holes come from somewhere else.
 
 ## To run it again
 
@@ -124,6 +148,10 @@ hf download HuggingFaceTB/SmolLM3-3B --revision fcdab600285a1a9288ed2b08a38e2499
 python classroom.py score $CSV model && python classroom.py ask $CSV $TALK_DIR/labels
 python classroom.py report $CSV class1.json class2.json && python listening_figure.py $CSV when-a-teacher-has-listened.png
 python classroom_figure.py $CSV class1.json class2.json when-a-teacher-asks.png
+
+git clone --depth 1 https://github.com/uccollab/annomi && MI=$PWD/annomi/AnnoMI-full.csv                    # the counselling
+python counsel.py check $MI model && python counsel.py read $MI model && python counsel.py ask $MI $TALK_DIR/labels
+python counsel.py report $MI counsel1.json counsel2.json && python mix_figure.py $MI who-has-the-answer-when-somebody-asks.png
 ```
 
-`readers.json` and `classroom-readers.json` keep what the readers here said, by meeting and remark or by exchange, with none of the words that were spoken.
+`readers.json`, `classroom-readers.json` and `counsel-readers.json` keep what the readers here said, by meeting and remark, by exchange, or by talk and turn, with none of the words that were spoken.
