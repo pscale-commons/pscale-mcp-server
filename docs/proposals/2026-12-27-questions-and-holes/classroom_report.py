@@ -81,6 +81,29 @@ def main(path, a=None, b=None):
               + f3(*boot(lambda i: np.corrcoef(left(c[i], heard[i], wt[i], ws[i]), left(up[i], heard[i], wt[i], ws[i]))[0, 1], room)))
     if a and b:
         kinds(R, up, heard, a_token, keel, paper, wt, room, a, b)
+    which(R, own, o1, o2, heard, paper, up, room, a, b)
+
+
+def right(own, o1, o2):
+    """Does the teacher's line fit this child's line better than either of the others?"""
+    t = lambda L: np.array([x.sum() for x in L])
+    return (t(own) > t(o1)) & (t(own) > t(o2))
+
+
+def which(R, own, o1, o2, heard, paper, up, room, a, b):
+    """Added once the gate had been read: the same scores, asked as a plain question."""
+    ok, maj = right(own, o1, o2), np.array([r['uptake_majority'] for r in R]); f = '{:.0%} [{:.0%}, {:.0%}]'.format
+    say = lambda m: f'{m.sum():>5}  ' + f(*boot(lambda i: ok[m][i].mean(), [r for r, t in zip(room, m) if t]))
+    print('\n3. WHICH CHILD WAS THE TEACHER ANSWERING? The right one of three, where guessing gets 33% (added afterwards)')
+    for name, m in (('all', maj != '-'), ('most raters say high', maj == '2.0'), ('middling', maj == '1.0'), ('low', maj == '0.0'), ('no word shared, by the stricter count', paper == 0)):
+        print(f'   {name:40}' + say(m))
+    both = lambda i: spearmanr(rankdata(heard[i]) + rankdata(paper[i]), up[i])[0]; f3 = '{:.3f} [{:.3f}, {:.3f}]'.format
+    print('   model and stricter count together, ranks added: ' + f3(*boot(both, room)) + '; over the count alone ' + f3(*boot(lambda i: both(i) - spearmanr(paper[i], up[i])[0], room)))
+    if a and b:
+        ids = json.load(open(f'{DATA}/labels/classroom-ids.json')); at = {r['id']: i for i, r in enumerate(R)}; A, B = json.load(open(a)), json.load(open(b))
+        for k in 'AY':
+            I = np.array([at[i] for n, i in enumerate(ids, 1) if A[str(n)] == B[str(n)] == k])
+            print(f'   among questions where {NAMES[k]} ({len(I)}): right child {ok[I].mean():.0%}; what the model heard against the rating ' + f3(*boot(lambda i: spearmanr(heard[I][i], up[I][i])[0], [room[i] for i in I])))
 
 
 def kinds(R, up, heard, a_token, keel, paper, wt, room, a, b):

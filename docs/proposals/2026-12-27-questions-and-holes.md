@@ -8,6 +8,8 @@
 
 **In 28 real meetings it didn't show.** What the unanswered questions were about was come back to no more often than the rest. But those meetings had to decide something, and 42% of their unanswered questions were proposals: *should the map go first?* A group answers that by agreeing. *How does meaning work?* can't be answered so, and it is the kind David means. There is none of it in this data.
 
+**In 390 questions that American maths teachers asked, not one was of that kind either.** The teacher had the answer to 71% of them and only the child to 27%. And it made no difference that shows in the listening, by the experts who rated the replies. What does tell listening is whether the reply could have been said to anybody else: given a teacher's reply and three children's lines, a small model picks the right child 84% of the time where the raters say the teacher built on what the child said, and 50% where they say not. Guessing gets 33%.
+
 ![We go round the question](2026-12-27-questions-and-holes/we-go-round-the-question.png)
 
 ## Who has the answer?
@@ -59,14 +61,51 @@ The GAP corpus, open, from ConvoKit: 28 meetings, six in twos, sixteen in threes
 - **Come back to?** It looked as if what nobody could answer was come back to less, 50% against 63%. That too is where the questions fall, with less of the meeting left to come back in. In the first halves it is 78% and 78%.
 - One return is worth 0.64 of a hole where a question nobody could answer opened it, 0.62 where only the person asked had the answer, and 0.56 where no question opened it.
 
+## The classroom
+
+David opened the set the same afternoon: 2,246 exchanges from American fourth- and fifth-grade maths lessons, each a child's line and the teacher's next, rated by three of thirteen experts in teaching maths for how far the teacher built on what the child had just said ([Demszky and others, 2021](https://arxiv.org/abs/2106.03873)). 1,998 of them carry the rating. Everything here was fixed at the head of `classroom.py` before any of it was scored or sorted (SHA-256 of that text `2abc15da8a3ad188…`).
+
+### Who has the answer when a teacher asks?
+
+![When a teacher asks](2026-12-27-questions-and-holes/when-a-teacher-asks.png)
+
+480 of the teachers' lines with a question in them were drawn by lot, and the last real question in each was sorted by two blind readers, two different Claude models working apart. They agreed on 90% (kappa 0.82), and 390 of those are real questions.
+
+- **Not one of David's third kind.** The teacher has the answer to 71%, only the child to 27%, somebody might know it in 3%, and nobody has it in none. Each reader put one down as a question nobody could answer, and not the same one. With none in 390, the true share is very likely under one in a hundred. That is the space David says children are in, and are treated as if they weren't.
+- **Sunk: that a question only the child can answer goes with better listening.** Most raters say 'high' for 45% of those and for 46% of the ones the teacher has the answer to. With the length of the teacher's line allowed for the difference is −0.03 [−0.19, 0.13], in units of the raters' own spread, and shuffling the two kinds does as well three times in four. So who has the answer isn't what the experts were hearing. A test question can be made out of what the child has just said, and 'how did you get that?' can be asked without having heard a word.
+
+### Can a small model hear it?
+
+keel's gate at `thread:239`, as keel designed it (`pool:weft` 1364): score how much easier the teacher's line is to expect after the child who spoke than after two other children, and set that against the experts. Go on to whole talks only if it beats counting shared words, and is well above chance where no word is shared. SmolLM3 3B, all 1,998 exchanges, 27 minutes on four cores; the other two children come from other classrooms, with lines as near in length as could be had.
+
+| | Agrees with the experts, by rank [95%] | With both lengths allowed for |
+|---|---|---|
+| the model: this child, against two others | **0.47** [0.43, 0.51] | 0.41 [0.37, 0.45] |
+| the model: this child, against the line hidden | 0.46 [0.42, 0.50] | 0.40 [0.36, 0.44] |
+| keel's count of shared words | 0.37 [0.33, 0.42] | 0.33 [0.28, 0.38] |
+| the paper's count, rebuilt (0.52 in the paper) | **0.50** [0.46, 0.53] | 0.42 [0.39, 0.46] |
+| nothing but the length of the teacher's line | 0.36 [0.32, 0.40] | |
+| *from the paper: one expert, against two others* | 0.47 | |
+| *from the paper: a model trained for it* | 0.54 | |
+
+- **It passes by keel's bar:** 0.10 [0.05, 0.14] above keel's count, and 0.38 [0.32, 0.43] on the 1,290 exchanges where that count finds no word shared.
+- **It doesn't pass by a harder one.** The paper's count does as well or a little better (the model less the count, −0.03 [−0.07, 0.01]). That count differs from keel's in two ways, and it takes both: it asks how much of what the *child* said comes back, not how much of what the teacher said was the child's; and it keeps the numbers, in what are maths lessons. Either change alone gets 0.39.
+- **It does hear something that no count can.** Where no word or number comes back, little words aside (864 exchanges), it is still at 0.27 [0.21, 0.33]. Beyond the better count and both lengths it adds 0.22 [0.17, 0.27].
+- **Length passes for listening.** A longer reply is rated higher, and its length alone does as well as keel's count.
+
+**Which child was the teacher answering?** The same scores asked as a plain question, which was thought of after the gate had been read:
+
+![When a teacher has listened](2026-12-27-questions-and-holes/when-a-teacher-has-listened.png)
+
+It picks the right child of three 74% [72, 76] of the time: 84% [82, 87] where most raters say 'high', 70% [66, 73] where they say middling, 50% [43, 57] where they say low, and 56% [52, 59] where no word is shared. So a reply that has listened is one that wouldn't fit anybody else. That holds alike whoever has the answer: 81% where the teacher has it and 80% where only the child does. Also afterwards: the model and the better count added together reach 0.54 [0.50, 0.57], what the paper's authors got by training a model for it.
+
 ## What it doesn't show
 
-One kind of meeting, strangers with a task, a list and ten minutes. It has no feelings to speak of, no teacher, no child and no frontier. Nothing here says that questions of the third kind don't open something in talk that isn't made to decide.
+Two kinds of talk. The meetings are strangers with a task, a list and ten minutes. The lessons are maths, with children of nine to eleven, where the teacher may be expected to know. Neither has feelings to speak of, or a frontier. Nothing here says that questions of the third kind don't open something in talk that isn't made to decide or to teach. And the ratings are of one reply to one line: whether a child feels heard by the end of a lesson is another matter.
 
 ## Where it goes next
 
-- **The classroom**, which is keel's gate at `thread:239`: 1,998 exchanges that thirteen experts rated by how far the teacher built on what the child had just said. Sort the teachers' questions by who has the answer, and see which kind goes with building on the child.
-- **Counselling**, keel's second set: do the poor sessions ask more questions that the counsellor already has the answer to? That is David's therapist with authority over somebody else's inside. It has no page to keep the place either, so it is the better trial of who brings a thread home.
+- **Counselling**, keel's second set: do the poor sessions ask more questions that the counsellor already has the answer to? That is David's therapist with authority over somebody else's inside. It has no page to keep the place either, so it is the better trial of who brings a thread home. Two things from the classroom should go with it: the better count beside keel's, and the length of each reply allowed for.
 - **The frontier.** Talk among people who are after something that agreeing won't settle. A child's *why?* belongs here, and so might David's own talks, if he and whoever was in them say yes. Here is where the picture above could be sunk: if a question nobody can answer is dropped, and not come back to, the holes come from somewhere else.
 
 ## To run it again
@@ -78,6 +117,13 @@ cd 2026-12-27-questions-and-holes && python talk.py ask $TALK_DIR/labels    # th
 python talk.py report reader1.json reader2.json                            # each {"1": "Y", ...}, letters A Y F W N
 python talk_figure.py reader1.json reader2.json who-has-the-answer.png
 python worth_figure.py we-go-round-the-question.png
+
+pip install torch transformers scipy nltk scikit-learn                     # the classroom
+git clone --depth 1 https://github.com/ddemszky/conversational-uptake && CSV=$PWD/conversational-uptake/data/uptake_data.csv
+hf download HuggingFaceTB/SmolLM3-3B --revision fcdab600285a1a9288ed2b08a38e2499bb9cca79 --local-dir model
+python classroom.py score $CSV model && python classroom.py ask $CSV $TALK_DIR/labels
+python classroom.py report $CSV class1.json class2.json && python listening_figure.py $CSV when-a-teacher-has-listened.png
+python classroom_figure.py $CSV class1.json class2.json when-a-teacher-asks.png
 ```
 
-`readers.json` keeps what the two readers here said, by meeting and remark, with none of the meetings' words.
+`readers.json` and `classroom-readers.json` keep what the readers here said, by meeting and remark or by exchange, with none of the words that were spoken.

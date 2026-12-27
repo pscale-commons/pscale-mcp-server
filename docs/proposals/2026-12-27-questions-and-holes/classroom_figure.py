@@ -29,7 +29,7 @@ for i, (k, name, eg) in enumerate(ROWS):
         if m.any():
             ax.plot([lo, hi], [0, 0], color=INK, lw=1, zorder=3)
         ax.text(max(hi, v) + .05, 0, f'{v:.0%}' if m.any() else 'not one', va='center', fontsize=10.6, weight='bold' if on else 'normal', clip_on=False)
-fig.text(.05, .105, 'Who has the answer makes no difference that shows in how well the\nteacher listened, by the maths teachers who rated each reply.', fontsize=9.4, va='bottom', linespacing=1.4)
+fig.text(.05, .105, 'Who has the answer makes no difference that shows in how well the\nteacher listened, by the experts who rated each reply.', fontsize=9.4, va='bottom', linespacing=1.4)
 fig.text(.05, .022, 'Data: Demszky and others, 2021; the share rated ‘high’ by most of three raters. The questions were sorted by\ntwo different Claude models, working apart, who agreed on 90%. The examples are made up.', fontsize=7.2, color=SOFT, va='bottom', linespacing=1.45)
 fig.savefig(sys.argv[4], facecolor='white')
 print({k: (int((kind == k).sum()), round(float((kind == k).mean()), 3), round(float(high[kind == k].mean()), 3) if (kind == k).any() else None) for k in 'AYFW'})
