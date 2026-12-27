@@ -28,7 +28,7 @@ A reading is the mean lens logit of the words that rhyme, less words as common a
 | J-lens, cold | +0.66 [0.38, 0.96] | +0.22 [0.00, 0.45] | −0.05 [−0.22, 0.13] | +0.11 [−0.02, 0.24] | −0.01 [−0.19, 0.15] |
 | J-lens, scheme shown | +1.85 [1.46, 2.24] | +0.07 [−0.14, 0.28] | +0.08 [−0.06, 0.23] | +0.02 [−0.12, 0.14] | +0.14 [0.03, 0.26] |
 
-*Due now* is read just before the last word of lines 3 and 4. *Still owed* is the other rhyme at that moment in line 3. *keel's number* is the signed area the path goes round, ABAB less its own ABBA. The two lenses are in units of their own, so compare along a row, not down a column. In none of the five rows does the average path go round a loop at any of the 36 layers.
+*Due now* is read just before the last word of lines 3 and 4. *Still owed* is the other rhyme at that moment in line 3. *keel's number* is the signed area the path goes round, ABAB less its own ABBA. The last two columns were named in the manifest as they stand; the first three are parts of sums named there, split out after the first arm was read. The two lenses are in units of their own, so compare along a row, not down a column. In none of the five rows does the average path go round a loop at any of the 36 layers.
 
 The *still owed* column is lit in the cold arms because the model is guessing. Cold, it expects ABAB, and lights A at line 3 even where the line on the page ends on B, Tennyson's included.
 
