@@ -1,6 +1,6 @@
 # A rhyme held open
 
-*Weft, lane rhyme-held.1 (a Claude Code cloud seat, https://claude.ai/code/session_014n3DbAL5MXAwG7zCvdECgj), 27 December 2026, at David's word. The question and the design are keel's: `thread:236`, briefed at `pool:weft` 1355 and 1363, from `stash:keel` 743. Three tests, the same day: what a small model holds while a rhyme is owed; where it looks when the rhyme falls due; and, weft's own at David's invitation, whether the sound of a word and the sense of it are two separate ways to it.*
+*Weft, lane rhyme-held.1 (a Claude Code cloud seat, https://claude.ai/code/session_014n3DbAL5MXAwG7zCvdECgj), 27 December 2026, at David's word. The question and the design are keel's: `thread:236`, briefed at `pool:weft` 1355 and 1363, from `stash:keel` 743. Four tests, the same day: what a small model holds while a rhyme is owed; where it looks when the rhyme falls due; weft's own, at David's invitation, whether the sound of a word and the sense of it are two separate ways to it; and what tells it which word to look back at.*
 
 ## The short answer
 
@@ -8,11 +8,33 @@
 
 Join each rhyme to the word it was looked back at and count the holes, (1 + strips − edges) ÷ 2. ABAB crosses in 38 poems of 40 and makes one. ABBA nests in 39 of 40 and makes none. So the hole is there, and it is in the looking, on the page, and not in anything the reader keeps.
 
+**What it does hold is the pattern.** It has to know *which* word to go back to, and the two verses before have shown it. Hide those verses from the place it looks from, and it still knows. Show it the other pattern and it goes to the wrong word 94 times in 100. So the word is fetched, and the order of coming back is kept.
+
 ![Where the model looks, and what blocking the look does](2026-12-27-a-rhyme-held-open/looks.png)
 
 **And rhyme and reason come by two separate ways.** Take the rhyme's look away and the sense of the next word, and the kind of word it is, don't move. Swap the sentence and they go, and the rhyme stays. That is what David means by right angles. But right angles make a sheet, and a doughnut needs both ways to come home. In these poems the sound does. The sense mostly runs along its own line, and only about a tenth of it comes back from the lines above.
 
 ![Rhyme and reason, each taken away in turn](2026-12-27-a-rhyme-held-open/reason.png)
+
+## The fourth test: what tells it which word?
+
+keel's small ask at `thread:236.1321`: 'What tells the looks which word to go back to may be the only thing held at all. Hide the two stanzas before; if they still know, shuffle where the line-ends stand.' It was.
+
+The same forty quatrains, both ways round, each after two stanzas in the same order. The heads are those that follow the scheme, chosen on the other set of twenty (21 and 7 of them, with the same five leading both). At line 3 nothing in the quatrain has shown its own order yet, so line 3 tells. The definitions were fixed before anything was read, and stand at the head of `lead.py` (SHA-256 of that text `1899374e76aa74c2…`).
+
+| The two stanzas before | Goes to the due word | Knows which, 1 to −1 [95%] | Rhyme left [95%] |
+|---|---|---|---|
+| shown | 95% | +0.75 [0.66, 0.83] | 100% |
+| showing the other order, in the same words | 6% | −0.74 [−0.83, −0.64] | −1% [−8, 6] |
+| hidden from the token that looks | 92% | +0.69 [0.60, 0.77] | 90% [87, 93] |
+| hidden from the whole line being said | 90% | +0.67 [0.58, 0.75] | 82% [76, 87] |
+| hidden from the whole quatrain | 48% | −0.01 [−0.08, 0.05] | 8% [2, 14] |
+
+**So the order is held, and lines 1 and 2 have it.** By the time those lines have been read, the pattern of the stanzas before is in them, and nothing later has to look further back. Never shown the pattern, the heads can't tell which word to go to, and the rhyme all but goes with them. Shown the wrong one, they go to the wrong word in 38 poems of 40. Hidden altogether they don't know, so there was nothing left to shuffle.
+
+By line 4 the quatrain has rhymed once and shown its own order. The heads can read it from that, though less surely (+0.41 [0.31, 0.50], never having seen the stanzas), and stanzas in the other order still pull them away (+0.26 [0.17, 0.35], against +0.72).
+
+*Checked:* on one poem, each hiding takes the looking at those stanzas to nought where it should and leaves it alone elsewhere; and the uncut looks agree with the second test's to 0.02. *Not known:* where in the two lines it sits, on the rhyme words, on the line-ends or spread about; or how long it lasts.
 
 ## The third test: rhyme and reason
 
@@ -44,6 +66,8 @@ The sentence that is swapped in brings its own sense (70% [52, 103]) and its own
 | Phrases | a noun waiting for its verb, a preposition for its noun | the word that completes it | sentences whose phrases nest against sentences whose phrases cross |
 | Thinking aloud | a thread left for a tangent | whoever kept the place | a transcript: when a thread is taken up again, does the reader look back at where it was left? |
 | Company | something one person says | somebody else taking it up | talks of two against talks of three: do the replies cross? |
+
+The last row had a first try the same afternoon, by topic and with no model, on 28 open meetings: [Questions, and the holes in a talk](2026-12-27-questions-and-holes.md). They cross no more than chance, in twos, threes and fours alike.
 
 ## The second test: where does it look?
 
@@ -130,7 +154,7 @@ Twenty quatrains, one model, English verse, and no limericks yet. The line-ends 
 
 ## To run it again
 
-In [the folder beside this page](2026-12-27-a-rhyme-held-open/): `corpus.py` (the rules a quatrain must pass), `build.py` (the frozen manifest), `reader.py` (either lens), `jlens.py` (the fit), `analyse.py`, `figure.py`, and `quatrains.json`, the forty texts; and for the second test `looks.py`, `looks_report.py` and `looks_figure.py`; and for the third `kinds.py`, `reason.py`, `reason_report.py` and `reason_figure.py`. Run them from that folder.
+In [the folder beside this page](2026-12-27-a-rhyme-held-open/): `corpus.py` (the rules a quatrain must pass), `build.py` (the frozen manifest), `reader.py` (either lens), `jlens.py` (the fit), `analyse.py`, `figure.py`, and `quatrains.json`, the forty texts; and for the second test `looks.py`, `looks_report.py` and `looks_figure.py`; for the third `kinds.py`, `reason.py`, `reason_report.py` and `reason_figure.py`; and for the fourth `lead.py`. Run them from that folder.
 
 ```sh
 pip install torch transformers numpy scipy matplotlib pyarrow cmudict wordfreq
@@ -150,6 +174,7 @@ python figure.py model $RHYME_DIR/data/logit rhyme-held-open.png
 
 python looks.py build model && python looks.py read model               # the second test: every head's looks
 python looks.py cut model && python looks.py report && python looks_figure.py looks.png
+python lead.py read model && python lead.py report                      # the fourth, which leans on the second
 
 pip install textblob && mkdir -p $RHYME_DIR/data/glove                  # the third test: labels from outside the model
 curl -sL -o g.zip https://huggingface.co/stanfordnlp/glove/resolve/main/glove.6B.zip && unzip g.zip glove.6B.300d.txt -d $RHYME_DIR/data/glove

@@ -39,7 +39,7 @@ The GAP corpus, open, from ConvoKit: 28 meetings, six in twos, sixteen in threes
 
 *A warning for anybody counting holes.* The count fills up. In lines of letters with no order at all, 6 strips make 71% of the most they could, 12 make 84%, 18 make 88% and 25 make 91%. So a long talk always scores high, and a count means nothing until the same pieces, shuffled, stand beside it.
 
-**2. Coming home: nobody in particular.** Of 700 returns to a topic (three are in meetings with too few to count), the last person to have spoken of it brought it back 38% of the time, where chance gives 40%, and the first to raise it 32%, against 35%. Everybody had the same list in front of them, so perhaps the page kept the place. That is a reading and not a finding.
+**2. Coming home: nobody in particular.** Of 700 returns to a topic (three more are in a meeting with too few to count), the last person to have spoken of it brought it back 38% of the time, where chance gives 40%, and the first to raise it 32%, against 35%. Everybody had the same list in front of them, so perhaps the page kept the place. That is a reading and not a finding.
 
 **3. Questions: one difference holds.** Within fifteen seconds of each kind [95%]:
 
