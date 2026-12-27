@@ -90,7 +90,7 @@ def follow(T, Q, x, y, window=15):
             goes = 'stays' if th[0] == now else 'back' if any(s[0] == th[0] for s in before) else 'new'
             again = any(s[0] == th[0] and s[1] > th[2] for s in S)
         agreed = lambda W: any(k in w['settles'] for w in W for k in ('Agreement', 'Confirmation'))
-        rows.append(dict(talk=q['talk'], kind=l, size=size, early=i < len(v) / 2, takers=len({w['who'] for w in other}) / (size - 1), words=sum(len(w['text'].split()) for w in other),
+        rows.append(dict(talk=q['talk'], kind=l, size=size, early=i < len(v) / 2, third=min(2, 3 * i // len(v)), proposal='Proposal' in u['settles'], takers=len({w['who'] for w in other}) / (size - 1), words=sum(len(w['text'].split()) for w in other),
                          mine=sum(len(w['text'].split()) for w in nxt if w['who'] == u['who']), goes=goes, again=again, settles=agreed(nxt), others=agreed(other)))
     return rows
 
@@ -109,6 +109,37 @@ def cell(rows, k, name, turns=1500):
     return boot(G, lambda R: share([r for g in R for r in g], f, ok), turns)
 
 
+def tested(rows, turns=20000):
+    """The differences against the same kinds shuffled about: inside each meeting, and inside each third of each meeting. A result has
+    to be rarer than the largest of all sixteen looks would be by luck."""
+    kind = np.array([r['kind'] for r in rows]); meet = np.unique([r['talk'] for r in rows], return_inverse=True)[1]
+    third = meet * 3 + np.array([r['third'] for r in rows]); wy = np.isin(kind, list('WY')); all_ = np.ones(len(rows), bool)
+    X = np.array([[float(f(r)) if ok(r) else np.nan for r in rows] for _, f, ok, _ in COLS])
+
+    def shuffle(mask, one, strata):
+        v, g, s = X[:, mask], one[mask].astype(float), strata[mask]; ok = ~np.isnan(v); z = np.where(ok, v, 0)
+        d = lambda G: (G @ z.T) / (G @ ok.T.astype(float)) - ((1 - G) @ z.T) / ((1 - G) @ ok.T.astype(float))
+        base = np.argsort(s, kind='stable'); out = []
+        for _ in range(turns // 2000):
+            P = np.empty((2000, len(s))); P[:, base] = g[base][np.argsort(s[base][None] + RNG.random((2000, len(s))) * .999, axis=1)]; out.append(d(P))
+        obs, P = d(g[None])[0], np.concatenate(out); mu, sd = np.nanmean(P, 0), np.nanstd(P, 0)
+        return obs, np.abs(obs - mu) / sd, np.abs(P - mu) / sd
+    asked = (('NOBODY HAS IT less ONLY YOU HAVE IT', wy, kind == 'W'), ('THE ASKER HAS IT less ALL THE REST', all_, kind == 'A'))
+    inside = [shuffle(m, o, meet) for _, m, o in asked]; thirds = [shuffle(m, o, third) for _, m, o in asked]
+    top = np.nanmax(np.concatenate([i[2] for i in inside], 1), 1)
+    print('   TESTED: how often shuffling the kinds inside each meeting does as well; the same for the largest of all sixteen; and inside each third of a meeting')
+    for (name, *_), (obs, z, P), (_, z3, P3) in zip(asked, inside, thirds):
+        print('   ' + name)
+        for c, (what, *_) in enumerate(COLS):
+            fmt = '{:+.1f}' if 'words' in what else '{:+.0%}'
+            print(f'     {what:36}{fmt.format(obs[c]):>7}   {np.mean(P[:, c] >= z[c] - 1e-12):6.3f}   {np.mean(top >= z[c] - 1e-12):6.3f}   {np.mean(P3[:, c] >= z3[c] - 1e-12):6.3f}')
+    ag, pr = np.array([r['settles'] for r in rows]), np.array([r['proposal'] for r in rows])
+    print('   marked as proposals by the corpus: ' + ', '.join(f'{NAMES[k]} {pr[kind == k].mean():.0%}' for k in 'AYFW')
+          + '\n   something is agreed, leaving those out: ' + ', '.join(f'{NAMES[k]} {ag[(kind == k) & ~pr].mean():.0%} of {((kind == k) & ~pr).sum()}' for k in 'AYFW'))
+    again = lambda k: [r['again'] for r in rows if r['kind'] == k and r['early'] and r['again'] is not None]
+    print('   come back to later, asked in the first half of a meeting: ' + ', '.join(f'{NAMES[k]} {np.mean(again(k)):.0%} of {len(again(k))}' for k in 'AYFW'))
+
+
 def part_three(T, a, b):
     Q = json.load(open(f'{DATA}/labels/questions.json'))
     A, B = json.load(open(a)), json.load(open(b)); n = [str(q['n']) for q in Q]
@@ -122,21 +153,7 @@ def part_three(T, a, b):
     print('   ' + ' ' * 36 + ''.join(f'{NAMES[k] + " (" + str(sum(r["kind"] == k for r in rows)) + ")":>30}' for k in kinds))
     for name, f, ok, fmt in cols:
         print(f'   {name:36}' + ''.join(f'{(fmt + " [" + fmt + ", " + fmt + "]").format(*cell(rows, k, name)):>30}' for k in kinds))
-    if 'Y' in kinds and 'W' in kinds:
-        def less(R0, one, two, f, ok=lambda r: True):
-            G = collections.defaultdict(list); [G[r['talk']].append(r) for r in R0]
-            part = lambda R, ks: share([r for g in R for r in g if r['kind'] in ks], f, ok)
-            return '{:.0%} against {:.0%}, {:+.0%} [{:+.0%}, {:+.0%}]'.format(part(list(G.values()), one), part(list(G.values()), two), *boot(G, lambda R: part(R, one) - part(R, two), 2000))
-        moves = lambda w: (lambda r: r['goes'] == w)
-        print('   NOBODY HAS IT against ONLY YOU HAVE IT')
-        for w in (10, 15, 30):
-            R = follow(T, Q, x, y, w); print(f'     within {w}s something is agreed: ' + less(R, 'W', 'Y', lambda r: r['settles']) + '; by somebody other than the asker: ' + less(R, 'W', 'Y', lambda r: r['others']))
-        print('     in twos: ' + less([r for r in rows if r['size'] == 2], 'W', 'Y', lambda r: r['settles']) + '; in threes and fours: ' + less([r for r in rows if r['size'] > 2], 'W', 'Y', lambda r: r['settles']))
-        seen = lambda r: r['again'] is not None
-        print('     come back to later: ' + less(rows, 'W', 'Y', lambda r: r['again'], seen) + '; but only in the first half of a meeting: ' + less([r for r in rows if r['early']], 'W', 'Y', lambda r: r['again'], seen))
-        print('   THE ASKER HAS IT against all the rest')
-        for n, w in (('stays on the thing in hand', 'stays'), ('goes on to a new thing', 'new')):
-            print(f'     the talk {n}: ' + less(rows, 'A', 'YFW', moves(w), lambda r: r['goes']))
+    tested(rows)
     # what opens a return: how often is it one of these questions, and of which kind, beside stretches that open something new
     opens = {(q['talk'], q['i']): l for q, l, m in zip(Q, x, y) if l == m and l != 'N'}
     tally = collections.defaultdict(collections.Counter)
@@ -145,6 +162,16 @@ def part_three(T, a, b):
         for th, a, _ in stretches(v):
             hit = next((opens[c, j] for j in range(a, max(-1, a - 4), -1) if (c, j) in opens), None)
             tally['back' if th in met else 'new'][hit] += 1; met.add(th)
+    worth = collections.defaultdict(list)
+    for c, v in T.items():
+        S = stretches(v); line = [s[0] for s in S]; g = holes(line)[0]; met = {}
+        for p, (th, a, _) in enumerate(S):
+            if th in met:                                        # take away this one join: from here on the thread is another thread
+                hit = next((opens[c, j] for j in range(a, max(-1, a - 4), -1) if (c, j) in opens), 'none')
+                worth[hit].append(g - holes([(x, i >= p) if x == th else x for i, x in enumerate(line)])[0])
+            met[th] = p
+    print('   what one return is worth in holes, by the question that opened it: ' + ', '.join(f'{NAMES.get(k, "no question")} {np.mean(worth[k]):.2f} of {len(worth[k])}' for k in [*kinds, 'none'])
+          + f'; never less than {min(min(w) for w in worth.values())} or more than {max(max(w) for w in worth.values())}')
     for k, name in (('back', 'returns'), ('new', 'first mentions')):
         t = sum(tally[k].values()); print(f'   {name} opened by or just after a question: {1 - tally[k][None] / t:.0%} of {t} (' + ', '.join(f'{NAMES[l]} {tally[k][l] / t:.0%}' for l in kinds) + ')')
 
