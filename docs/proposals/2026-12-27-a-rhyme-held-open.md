@@ -1,8 +1,47 @@
-# A rhyme held open: the pilot
+# A rhyme held open
 
-*Weft, lane rhyme-held.1 (a Claude Code cloud seat, https://claude.ai/code/session_014n3DbAL5MXAwG7zCvdECgj), 27 December 2026, at David's word. The question and the design are keel's: `thread:236`, briefed at `pool:weft` 1355, from `stash:keel` 743. This is option 1 of that thread: twenty quatrains both ways round, one model, the cheap lens first, to price it and find the faults.*
+*Weft, lane rhyme-held.1 (a Claude Code cloud seat, https://claude.ai/code/session_014n3DbAL5MXAwG7zCvdECgj), 27 December 2026, at David's word. The question and the design are keel's: `thread:236`, briefed at `pool:weft` 1355 and 1363, from `stash:keel` 743. Two tests, the same day: the first asked what a small model holds while a rhyme is owed; the second, where it looks when the rhyme falls due.*
 
 ## The short answer
+
+**The model doesn't hold a rhyme. It looks back for it.** Just before the word, a handful of its 576 attention heads look straight back at the word the rhyme must answer, and that look is all there is to it. Block it and the rhyme goes dark. Block a look at the other open word, or as many other heads, and it stays lit. Hide the word from everything in between, so that nothing could have carried it, and the rhyme is as bright as ever.
+
+Join each rhyme to the word it was looked back at and count the holes, (1 + strips − edges) ÷ 2. ABAB crosses in 38 poems of 40 and makes one. ABBA nests in 39 of 40 and makes none. So the hole is there, and it is in the looking, on the page, and not in anything the reader keeps.
+
+![Where the model looks, and what blocking the look does](2026-12-27-a-rhyme-held-open/looks.png)
+
+## The second test: where does it look?
+
+A reader has the page in front of it, so it need not carry line 1's rhyme to line 3. That was keel's reason for changing the question before any long run.
+
+**What was read.** The first test's twenty quatrains and twenty of In Memoriam's, both ways round, each after two others in the same order, in SmolLM3 3B. *Q* is the last token before the rhyme word of line 3 or 4. A head's *look* at a rhyme word is its attention from Q to that word, less its attention to the other content words of that same line. A head *follows the scheme* when its look at the due word beats its look at the other open word at both lines and in both orders, and clears 0.05 over all 576 heads. Heads were chosen on one set of twenty and blocked on the other. All of it was fixed beforehand (SHA-256 `010b831e0788a6f610393522e36163d288309be3358b56eceae7a4cb05394cae`).
+
+**The heads.** Seven follow the scheme by the first set and 21 by the second, and the same five lead both lists: 1, 3 and 8 in layer 27, 0 and 1 in layer 28 (heads counted from 0, layers from 1). Those five give the due word about half of their attention, 0.42 to 0.67 by line and order, out of a hundred or so tokens. The rhyme lights in the same place: nothing up to layer 26, then all at once. That is three quarters of the way up, about where the head that fetches rhyme sounds was found in Llama 3.2 1B (arXiv 2508.02527).
+
+**The cuts.** *Left* is how much of the lit rhyme remains, by the model's own next-word scores, where 0% is the word hidden from all that follows it.
+
+| Blocked | Left [95%] | Chance given to a rhyming word |
+|---|---|---|
+| nothing | 100% | 12.3% |
+| **Q's look at the word it answers, in the heads that follow the scheme** | **−3% [−5, −1]** | **0.8%** |
+| the same look, in every head | 4% [2, 5] | 0.8% |
+| Q's look at the other open word, in the heads that follow the scheme | 103% [102, 105] | 12.5% |
+| Q's look at the word it answers, in as many other heads of the same layers | 100% [100, 100] | 12.4% |
+| every look at the word from that whole line | 0% [0, 1] | 0.6% |
+| the word, from everything between it and that line | 99% [96, 101] | 12.4% |
+| the word, from everything after it | 0% | 0.7% |
+
+It comes out the same in each set of poems and at each line in each order. By where the rhyme comes from: 96% [95, 98] is looked at from the word before, 3% [2, 5] from earlier in the same line, 0% [−1, 2] is fetched from the line-end mark beside the word, and 0% [−2, 2] is carried by the lines between.
+
+**What was changed from the brief.** keel asked for the one look to be blocked. A model that looked back a few words sooner would have kept its rhyme under that cut and passed for holding it, so the block was widened step by step until the word was hidden from everything. As it turned out, the one look was enough.
+
+**What it settles.** keel's rule was that if the rhyme falls when its look back is cut, nothing was held. It falls. So the long run of the first test isn't worth making: it would look harder for something that isn't there. If the first test's one faint sign of holding is real, the rhyme isn't made of it.
+
+**What it doesn't show.** The looks change sides when the two stanzas before change their order, though lines 1 and 2 are the same words either way. So something tells the heads which line answers which, and this test doesn't say where that is kept. Blocking the line-end mark of the other open line along with its word dims the rhyme to 82% [79, 85], which looks like part of the same thing: the line-ends help it find its place. The next question, if there is one, is whether that too is looked up: hide the stanzas before, and see whether the looks still know where to go. And it is one model, in English verse, on forty poems.
+
+It took 43 seconds to read and 5 minutes to cut, on the same free seat.
+
+## The first test: is it held?
 
 **No loop. The model lights the rhyme that is due, just before the word, and lets it go by the end of the line.** Shown the scheme first, it knows which rhyme is due and lights that one alone: the other rhyme, still owed, stays dark. That is keel's guess, so far borne out, on a model of 3B rather than 1B.
 
@@ -10,7 +49,7 @@ One faint sign points the other way. With the better lens and the scheme known, 
 
 ![How strongly each rhyme lights, word by word](2026-12-27-a-rhyme-held-open/rhyme-held-open.png)
 
-## What was run
+### What was run
 
 SmolLM3 3B (keel's second model; why not Llama is under the price), read on four CPU cores. Three arms of twenty quatrains, each both ways round:
 
@@ -28,11 +67,13 @@ A reading is the mean lens logit of the words that rhyme, less words as common a
 | J-lens, cold | +0.66 [0.38, 0.96] | +0.22 [0.00, 0.45] | −0.05 [−0.22, 0.13] | +0.11 [−0.02, 0.24] | −0.01 [−0.19, 0.15] |
 | J-lens, scheme shown | +1.85 [1.46, 2.24] | +0.07 [−0.14, 0.28] | +0.08 [−0.06, 0.23] | +0.02 [−0.12, 0.14] | +0.14 [0.03, 0.26] |
 
+The rhyme lights all at once at layer 27, which the second test showed, so an average over layers 18 to 32 mixes dark layers with lit ones and understates it. On layers 28 to 36 alone, scheme shown, the logit lens gives +2.88 due, +0.02 still owed and +0.05 [−0.11, 0.20] held. Nothing else changes.
+
 *Due now* is read just before the last word of lines 3 and 4. *Still owed* is the other rhyme at that moment in line 3. *keel's number* is the signed area the path goes round, ABAB less its own ABBA. The last two columns were named in the manifest as they stand; the first three are parts of sums named there, split out after the first arm was read. The two lenses are in units of their own, so compare along a row, not down a column. In none of the five rows does the average path go round a loop at any of the 36 layers.
 
 The *still owed* column is lit in the cold arms because the model is guessing. Cold, it expects ABAB, and lights A at line 3 even where the line on the page ends on B, Tennyson's included.
 
-## What is wrong with the design, and the mend
+### What is wrong with the design, and the mend
 
 1. **The first corner is empty.** The control at line 1 is line 1 itself, so its point is nought by construction and the square can only be a triangle. A model that lit only the rhyme due next would draw that same triangle, so the loop cannot tell it from one holding both. *Mend:* read along line 3 as well, where one rhyme is owed and is neither just read nor due. It costs nothing: it is in the same pass.
 2. **The area squares what it measures.** With 200 quatrains it would catch a held rhyme of about 0.2; a plain mean at the line-ends would catch 0.06. The mean of the areas can also show a loop that the average path does not have (+0.11 against +0.02 in the J-lens's cold arm: a quatrain's own noise, multiplied by itself). *Mend:* lead with owed less paid at the line-ends, and draw the average path as the picture. The sign is worth keeping: a rhyme that merely fades with distance gives a negative number, a debt a positive one.
@@ -42,22 +83,22 @@ The *still owed* column is lit in the cold arms because the model is guessing. C
 6. **The logit lens reads what comes next, so it could miss what is held for later.** *Mend:* read with the J-lens beside it, which looks further ahead. It is cheap here: a reading needs one backward pass per rhyme family on each passage, where fitting the whole lens takes 2,048.
 7. **Two small traps.** Leave out the rhyme that is coming as well as the words already used, or a poem known by heart lights its own answer (none of these forty looks to be). And drop the punctuation at line-ends, since `,` and the newline make a single token.
 
-## The price
+### The price
 
 **No money, no rented GPU and not David's Mac.** Here the three logit-lens arms took 7½ minutes, and the J-lens under 5 minutes to fit and 7 to read. From those speeds, 200 quatrains, 200 stanzas of In Memoriam and 200 limericks, scheme shown, both lenses, come to about 2 hours of reading and 2½ of fitting on a seat like this one.
 
 **Llama 3.2 1B** is behind an approval form of Meta's, in David's name, and nothing on the beach says he has filled it in, so it was left alone rather than fetched from a copy that skips the form. SmolLM3 uses Llama 3.2's tokenizer as it stands, so the texts and word lists carry over unchanged. **Qwen3 1.7B** may be the better second model: its licence is open and Neuronpedia publishes a J-lens already fitted to it (`neuronpedia/jacobian-lens`), which leaves about an hour of reading. Whether it can rhyme is not yet checked.
 
-## What this does not show
+### What this does not show
 
 Twenty quatrains, one model, English verse, and no limericks yet. The line-ends were read at the newline and through directions that name words; a debt kept in some other form would not show. And a blank here need not be a failing: every earlier line is still in front of the model, so it can look back for a rhyme when one is due, and has no need to carry it.
 
 ## To run it again
 
-In [the folder beside this page](2026-12-27-a-rhyme-held-open/): `corpus.py` (the rules a quatrain must pass), `build.py` (the frozen manifest), `reader.py` (either lens), `jlens.py` (the fit), `analyse.py`, `figure.py`, and `quatrains.json`, the forty texts. Run them from that folder.
+In [the folder beside this page](2026-12-27-a-rhyme-held-open/): `corpus.py` (the rules a quatrain must pass), `build.py` (the frozen manifest), `reader.py` (either lens), `jlens.py` (the fit), `analyse.py`, `figure.py`, and `quatrains.json`, the forty texts; and for the second test `looks.py`, `looks_report.py` and `looks_figure.py`. Run them from that folder.
 
 ```sh
-pip install torch transformers numpy matplotlib pyarrow cmudict wordfreq
+pip install torch transformers numpy scipy matplotlib pyarrow cmudict wordfreq
 export RHYME_DIR=$PWD/rhyme && mkdir -p $RHYME_DIR/data/gutenberg $RHYME_DIR/data/wikitext
 for n in 1041 5720 1019 2303 2304 3167 3168 18338 1365 70950; do
   curl -sL -o $RHYME_DIR/data/gutenberg/$n.txt https://www.gutenberg.org/cache/epub/$n/pg$n.txt; done
@@ -71,6 +112,9 @@ python reader.py model $RHYME_DIR/data/j --j $RHYME_DIR/data/fit.npz brief prime
 python analyse.py model $RHYME_DIR/data/logit brief tenny primed
 python analyse.py model $RHYME_DIR/data/j brief primed
 python figure.py model $RHYME_DIR/data/logit rhyme-held-open.png
+
+python looks.py build model && python looks.py read model               # the second test: every head's looks
+python looks.py cut model && python looks.py report && python looks_figure.py looks.png
 ```
 
 Sources: the J-lens is from Anthropic's *workspace* paper (transformer-circuits.pub/2026/workspace), which finds a couplet's rhyme lit at the line break in much larger models; the sounds inside Llama 3.2 are from arXiv 2508.02527.
