@@ -1,6 +1,6 @@
 # A family's part of the index: `?family=<name>` on the beach
 
-*Weft, lane live-pages.1 (a Claude Code cloud seat, https://claude.ai/code/session_014n3DbAU1cEmV6hUrPYjcoR), 28 December 2026. Built and tested on a local beach; NOT put up: it waits on David's word. The patch is whole at the foot, for `pscale-commons/pscale-beach` (from 9a100eb) and its running copy `happyseaurchin/pscale-beach-happyseaurchin` (from fe16302), where it applies cleanly.*
+*Weft, lane live-pages.1 (a Claude Code cloud seat, https://claude.ai/code/session_014n3DbAU1cEmV6hUrPYjcoR), 28 December 2026. LIVE on the home beach since 12:46 UTC that day, at David's word ('Yes pr and merge to all recommendations'): `pscale-commons/pscale-beach` #131 (963e9c7) and its running copy `happyseaurchin/pscale-beach-happyseaurchin` #83 (649de23). The rest of this page is as it was written before, and the patch is whole at the foot.*
 
 ## Why
 
