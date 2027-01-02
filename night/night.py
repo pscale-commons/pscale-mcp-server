@@ -18,9 +18,10 @@ THE MARK, fixed before any run: KEEP only if (1) on the tests that were failing 
 paired answers differ and a one-sided sign test gives p < 0.05 in the change's favour,
 (2) no test that was passing loses more than two answers in eight, and the passing tests
 taken together do not get worse at p < 0.05, and (3) the sealed tests do not get worse at p < 0.05.
-A change that carries the answer to a question is refused before any mind is asked.
+A change that carries the answer to a question is refused before any mind is asked, and so is
+a trial the money left would not finish: a trial cut short never prints KEEP.
 """
-import argparse, base64, concurrent.futures as cf, gzip, hashlib, json, math, os, random, re, subprocess, sys, time, urllib.parse
+import argparse, base64, concurrent.futures as cf, gzip, hashlib, json, math, os, random, re, subprocess, sys, threading, time, urllib.parse
 
 BEACH = os.environ.get('NIGHT_BEACH', 'https://beach.happyseaurchin.com')
 ROUTER = os.environ.get('NIGHT_ROUTER', 'https://bsp.hermitcrab.me/mcp/v1')
@@ -75,11 +76,20 @@ def walk(name, addr):
     return out
 
 
+_door = []
+
+
 def door():
-    """weft's own door as it is compiled now, through the open router with no key."""
+    """weft's own door as it is compiled now, through the open router with no key. Read afresh by every
+    command, so that a check after a write reads what was written, and once only within one, so that both
+    arms hold the same; the copy in door.txt is for looking at, never read back."""
+    if not _door:
+        _door.append(_open_door())
+    return _door[0]
+
+
+def _open_door():
     f = os.path.join(HOME, 'door.txt')
-    if os.path.exists(f) and time.time() - os.path.getmtime(f) < 6 * 3600:
-        return open(f).read()
     head = ['curl', '-sS', '-m', '90', '-X', 'POST', ROUTER, '-H', 'content-type: application/json',
             '-H', 'accept: application/json, text/event-stream']
     init = {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-06-18', 'capabilities': {}, 'clientInfo': {'name': 'night', 'version': '1'}}}
@@ -216,8 +226,8 @@ def mind(text, model=MODEL):
 
 
 def put(jobs):
-    """jobs: [(key, test, edits, bare, seed)] -> {key: True/False/None}; stops at the cap."""
-    s, got = spent(), {}
+    """jobs: [(key, test, edits, bare, seed)] -> {key: True/False/None}; stops at the cap. None is a question nobody answered."""
+    s, got, one_at_a_time = spent(), {}, threading.Lock()
     door() if any('door' in j[1]['hand'] and not j[3] for j in jobs) else None
 
     def one(j):
@@ -226,6 +236,10 @@ def put(jobs):
             return key, None, 0.0
         text, right = brief(t, edits, bare, seed)
         a, c = mind(text)
+        with one_at_a_time:
+            s['usd'] += c
+            s['minds'] += a is not None
+            json.dump(s, open(SPEND, 'w'))
         if a is None:
             return key, None, c
         if not t['sealed']:
@@ -236,10 +250,7 @@ def put(jobs):
         return key, norm(a) in [norm(x) for x in t['right'].split(' | ')], c
     with cf.ThreadPoolExecutor(max_workers=12) as ex:
         for key, ok, c in ex.map(one, jobs):
-            s['usd'] += c
-            s['minds'] += ok is not None
             got[key] = ok
-            json.dump(s, open(SPEND, 'w'))
     if s['usd'] >= CAP:
         print('THE CAP of $%.2f is reached: nothing more is asked tonight' % CAP)
     return got
@@ -325,8 +336,14 @@ def main():
     print('%d of %d tests carry the change (%d of them sealed); the rest are handed the same words either way' % (len(met), len(T), sum(t['sealed'] for t in met)))
     T = met
     jobs = [((arm, t['id'], i), t, edits if arm == 'changed' else {}, False, turn(t['id'], i)) for t in T for i in range(a.n) for arm in ('stands', 'changed')]
+    s = spent()
+    each = s['usd'] / s['minds'] if s['minds'] >= 20 else 0.0045
+    need = each * len(jobs) * 1.15
+    if s['usd'] + need > CAP:
+        sys.exit('NOT BEGUN: %d minds would cost about $%.2f and $%.2f is left. Take a smaller trial, or stop here for tonight.' % (len(jobs), need, max(0, CAP - s['usd'])))
     got = put(jobs)
     table(T, got, ['stands', 'changed'], a.n)
+    unasked = sum(v is None for v in got.values())
     was = lambda t: (lambda r: r[1] and r[0] / r[1] >= PASS)(rate(got, 'stands', t, a.n))
     failing = [t for t in T if not t['sealed'] and not was(t)]
     passing = [t for t in T if not t['sealed'] and was(t)]
@@ -338,6 +355,9 @@ def main():
     two = not lost and p_one(gc, gb) >= 0.05
     three = p_one(sc, sb) >= 0.05
     verdict = 'KEEP' if one and two and three else ("CAN'T TELL" if two and three and fb >= fc else 'DROP')
+    if verdict == 'KEEP' and unasked * 50 > len(jobs):             # more than one in fifty unanswered is half a trial, and half a trial keeps nothing
+        verdict = "CAN'T TELL"
+        print('%d of %d minds never answered, so this trial is not whole and keeps nothing' % (unasked, len(jobs)))
     print('failing tests: %d better, %d worse, p %.4f | passing tests: %d better, %d worse%s | sealed: %d better, %d worse'
           % (fb, fc, p_one(fb, fc), gb, gc, ', lost ' + ','.join(lost) if lost else '', sb, sc))
     print('VERDICT:', verdict)

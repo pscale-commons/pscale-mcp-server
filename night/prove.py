@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""prove.py - the marker's own rules, proved with stand-in minds: no model is asked, nothing is spent,
+and the beach is neither read nor written. Run it after any change to night.py: python3 -B prove.py"""
+import contextlib, importlib.util, io, json, os, sys, tempfile, time
+D=tempfile.mkdtemp(prefix='night-prove-'); os.environ['NIGHT_DIR']=D; os.environ['NIGHT_CAP_USD']='5'
+sys.dont_write_bytecode=True
+def load():
+    s=importlib.util.spec_from_file_location('night',os.path.join(os.path.dirname(os.path.abspath(__file__)),'night.py')); n=importlib.util.module_from_spec(s); s.loader.exec_module(n); return n
+n=load()
+# a small made-up exam and law, so the proof stands on nothing live
+LAW={'_':'law','1':{'_':'the old words','1':'deeper'}}
+n._blocks.update({'law:x':LAW,'exam:weft':{'_':'E','1':{'_':'Q-failing','1':'right act','2':{'_':'slip','1':'b','2':'c'},'4':'law:x 1','5':'t','6':'choose'},
+  '2':{'_':'Q-passing','1':'right act','2':{'_':'slip','1':'b','2':'c'},'4':'law:x 1','5':'t','6':'choose'}}})
+SEALED={'ask':'Q-sealed','right':'right act','wrong':['slip','b','c'],'hand':'law:x 1','trip':'','how':'choose'}
+n.sealed=lambda blob:dict(SEALED)
+doors=[0]
+def fake_door(): doors[0]+=1; return 'door %d'%doors[0]
+n._open_door=fake_door
+mode={}
+key={}
+real=n.brief
+def brief(t,edits,bare,seed):
+    text,right=real(t,edits,bare,seed); text+='\n#%d'%len(key); key[text]=(right,bool(edits),t); return text,right
+n.brief=brief
+def mind(text,model='x'):
+    right,changed,t=key[text]; time.sleep(0.004); other='ABCD'[('ABCD'.index(right)+1)%4]
+    k=int(text.rsplit('#',1)[1])
+    if mode.get('mute') and k%mode['mute']==0: return None,0.0
+    if t['ask']=='Q-failing': good=changed and not mode.get('flat')
+    elif t['sealed']: good=not (changed and mode.get('hurts_sealed'))
+    else: good=not (changed and mode.get('hurts_passing'))
+    return (right if good else other), mode.get('cost',0.004)
+n.mind=mind
+ch=D+'/c.json'; json.dump({'why':'proof','bet':'none','edits':[{'at':'law:x 1','new':'the new words'}]},open(ch,'w'))
+BAD=[]
+def go(name,want,spend=(0.0,0),**m):
+    mode.clear(); mode.update(m); key.clear(); json.dump({'usd':spend[0],'minds':spend[1]},open(D+'/spend.json','w')); sys.argv=['night.py','try',ch]
+    out=io.StringIO()
+    with contextlib.redirect_stdout(out):
+        try: n.main()
+        except SystemExit as e: print('EXIT',e)
+    L=[l for l in out.getvalue().splitlines() if l.startswith(('VERDICT','EXIT','THE CAP','failing')) or 'never answered' in l]
+    ok=any(want in l for l in L) and (want=='VERDICT: KEEP' or not any('VERDICT: KEEP' in l for l in L)); BAD.extend([] if ok else [name])
+    print('\n'+('ok  ' if ok else 'FAIL ')+name); [print('   ',l) for l in L]; print('    asked',len(key),'spent $%.2f'%json.load(open(D+'/spend.json'))['usd'])
+go('1 it helps, all asked','VERDICT: KEEP')
+go('2 it changes nothing',"VERDICT: CAN'T TELL",flat=1)
+go('3 it hurts a question that passed','VERDICT: DROP',hurts_passing=1)
+go('4 it hurts the sealed ones','VERDICT: DROP',hurts_sealed=1)
+go('5 too little money left','NOT BEGUN',spend=(4.9,1000))
+go('6 the cap falls in the middle of a trial',"VERDICT: CAN'T TELL",spend=(4.0,1000),cost=0.04)
+go('7 one mind in ten never answers',"VERDICT: CAN'T TELL",mute=10)
+n._door.clear(); a=n.door(); b=n.door(); m=load(); m._open_door=fake_door; c=m.door()
+ok=a==b and c!=a; BAD.extend([] if ok else ['8']); print('\n'+('ok  ' if ok else 'FAIL ')+'8 the door is the same within one command and read again by the next')
+sys.exit('FAILED: '+'; '.join(BAD) if BAD else print('\nall eight hold'))

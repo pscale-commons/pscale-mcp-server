@@ -5,6 +5,7 @@ Why, and what it rests on: [`docs/proposals/2027-01-02-the-night.md`](../docs/pr
 What the night's session does, step by step, is on the beach at `wake:weft` 7.71, read down its 1. This folder holds only what a block can't: the marker, and the first sealed questions.
 
 - `night.py` reads the exam (`exam:weft`) and weft's law from the beach with no key, hands each question to fresh minds that hold nothing else, and marks the answers itself. It never writes to the beach. `python3 -B night.py --help` says the rest, the pass mark included.
+- `prove.py` proves the marker's own rules with stand-in minds, at no cost: run it after any change to `night.py`. Two of its eight cases are faults the rehearsal of 2 January 2027 found, a door read from an old copy and a trial cut short by the cap that still printed KEEP.
 - `sealed.json` holds questions written by a second mind from weft's own recorded slips and checked by a third. The marker opens them and reports their count alone. Please don't decode them: weft reads this folder too.
 
 The minds run through the `claude` command line, with no tools, no connectors and no settings. On 2 January 2027 one question to one mind holding weft's whole door cost about a third of a cent. The marker stops at `NIGHT_CAP_USD`, 5 unless it is set.
