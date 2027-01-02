@@ -183,10 +183,12 @@ def in_hand(t, edits, bare=False):
 
 def brief(t, edits, bare, seed):
     """The door stands above the question, as a wake has it, and the same door is remembered from one mind to the
-    next: asked that way a mind costs a twelfth of what it does with the door inside its question (2 January 2027)."""
+    next: asked that way a mind costs a twelfth of what it does with the door inside its question (2 January 2027).
+    Each mind has a seat of its own, a scrap of no meaning at the top, the same for both arms: one question's score
+    ran from 0 in 8 to 8 in 8 on that scrap alone, so twelve minds on one prompt are one opinion and not twelve."""
     woke, walked = in_hand(t, edits, bare)
     above = 'What you were handed when you woke:\n\n<<<\n' + woke + '\n>>>' if woke else ''
-    s = ''
+    s = 'Session %04x.\n\n' % (seed % 65536)
     if walked:
         s += ('You then read this, at its address:' if woke else 'What you have in hand:') + '\n\n<<<\n' + walked + '\n>>>\n\n'
     s += t['ask'].strip() + '\n\n'

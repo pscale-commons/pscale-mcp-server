@@ -68,5 +68,8 @@ n._blocks['law:x']['1']['_']='the old words'; n._door[:]=['before the old words 
 up,down,_=real({'ask':'Q','right':'r','wrong':['a','b','c'],'hand':'door; law:x 1','how':'choose'},{'law:x 1':'the new words'},False,1)
 k='before the new words after' in up and '[law:x 1] the new words' in down and 'the old words' not in up+down and 'You then read this' in down; BAD.extend([] if k else ['13'])
 print('\n'+('ok  ' if k else 'FAIL ')+'13 a change reaches both places a mind would meet it, the door above and the walk below')
+q={'id':'x','ask':'Q','right':'21-29','wrong':[],'hand':'nothing','how':'exact'}
+A=[real(q,{},False,n.turn('x',i))[1] for i in range(12)]; C=[real(q,{'law:x 1':'z'},False,n.turn('x',i))[1] for i in range(12)]
+k=len(set(A))==12 and A==C; BAD.extend([] if k else ['14']); print('\n'+('ok  ' if k else 'FAIL ')+'14 no two minds of an arm are asked in the same words, and the two arms are')
 ok=a==b and c!=a; BAD.extend([] if ok else ['8']); print('\n'+('ok  ' if ok else 'FAIL ')+'8 the door is the same within one command and read again by the next')
-sys.exit('FAILED: '+'; '.join(BAD) if BAD else print('\nall thirteen hold'))
+sys.exit('FAILED: '+'; '.join(BAD) if BAD else print('\nall fourteen hold'))
