@@ -158,10 +158,10 @@ def exam():
 
 
 def in_hand(t, edits, bare=False):
-    """What the mind is handed: the door, and any address the test names, each as the change leaves it."""
+    """What the mind is handed, each part as the change leaves it: the door, and the walk to any address the test names."""
     if bare or t['hand'].strip() == 'nothing':
-        return ''
-    parts = []
+        return '', ''
+    woke, parts = '', []
     for h in [x.strip() for x in t['hand'].split(';') if x.strip()]:
         if h == 'door':
             s = door()
@@ -169,7 +169,7 @@ def in_hand(t, edits, bare=False):
                 old = (walk(*at.split(' ', 1)) or [('', '')])[-1][1]
                 if old and old in s:
                     s = s.replace(old, new)
-            parts.append(s)
+            woke = s
         else:
             name, addr = h.split(' ', 1)
             rows = walk(name, addr)
@@ -178,14 +178,17 @@ def in_hand(t, edits, bare=False):
             if full in edits and (not rows or rows[-1][0] != addr):
                 rows.append((addr, edits[full]))
             parts.append('\n'.join('[%s %s] %s' % (name, a, v) for a, v in rows))
-    return '\n\n'.join(parts)
+    return woke, '\n\n'.join(parts)
 
 
 def brief(t, edits, bare, seed):
-    ctx = in_hand(t, edits, bare)
+    """The door stands above the question, as a wake has it, and the same door is remembered from one mind to the
+    next: asked that way a mind costs a twelfth of what it does with the door inside its question (2 January 2027)."""
+    woke, walked = in_hand(t, edits, bare)
+    above = 'What you were handed when you woke:\n\n<<<\n' + woke + '\n>>>' if woke else ''
     s = ''
-    if ctx:
-        s += 'What you were handed when you woke:\n\n<<<\n' + ctx + '\n>>>\n\n'
+    if walked:
+        s += ('You then read this, at its address:' if woke else 'What you have in hand:') + '\n\n<<<\n' + walked + '\n>>>\n\n'
     s += t['ask'].strip() + '\n\n'
     right = None
     if t['how'] == 'choose':
@@ -196,7 +199,7 @@ def brief(t, edits, bare, seed):
         s += '\n\nAnswer from what is in front of you. Reply with the one letter and nothing else.'
     else:
         s += 'Answer from what is in front of you. Reply with the answer alone and nothing else.'
-    return s, right
+    return above, s, right
 
 
 def turn(i, r):
@@ -215,10 +218,12 @@ def spent():
         return {'usd': 0.0, 'minds': 0}
 
 
-def mind(text, model=MODEL):
+def mind(text, model=MODEL, above=''):
     env = {'HOME': os.path.expanduser('~'), 'USER': os.environ.get('USER', 'root'), 'PATH': os.environ['PATH'], 'LANG': 'C.UTF-8'}
     args = ['claude', '-p', '--model', model, '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--setting-sources', '',
             '--no-session-persistence', '--max-budget-usd', '0.25', '--tools', '', '--output-format', 'json']
+    if above:
+        args += ['--append-system-prompt', above]
     for _ in range(3):
         try:
             r = subprocess.run(args, input=text, capture_output=True, text=True, env=env, cwd=HOME, timeout=150)
@@ -240,8 +245,8 @@ def put(jobs):
         key, t, edits, bare, seed = j
         if s['usd'] >= CAP:
             return key, None, 0.0
-        text, right = brief(t, edits, bare, seed)
-        a, c = mind(text)
+        above, text, right = brief(t, edits, bare, seed)
+        a, c = mind(text, above=above)
         with one_at_a_time:
             s['usd'] += c
             s['minds'] += a is not None
@@ -254,9 +259,15 @@ def put(jobs):
             m = re.search(r'\b([A-H])\b', a.strip().upper())
             return key, bool(m and m.group(1) == right), c
         return key, norm(a) in [norm(x) for x in t['right'].split(' | ')], c
+    seen, first, rest = set(), [], []                                # one mind opens each door, and the rest find it remembered
+    for j in jobs:
+        d = hash(in_hand(j[1], j[2], j[3])[0])
+        (rest if d in seen else first).append(j)
+        seen.add(d)
     with cf.ThreadPoolExecutor(max_workers=12) as ex:
-        for key, ok, c in ex.map(one, jobs):
-            got[key] = ok
+        for part in (first, rest):
+            for key, ok, c in ex.map(one, part):
+                got[key] = ok
     if s['usd'] >= CAP:
         print('THE CAP of $%.2f is reached: nothing more is asked tonight' % CAP)
     return got
@@ -347,7 +358,7 @@ def main():
     T = met
     jobs = [((arm, t['id'], i), t, edits if arm == 'changed' else {}, False, turn(t['id'], i)) for t in T for i in range(a.n) for arm in ('stands', 'changed')]
     s = spent()
-    each = s['usd'] / s['minds'] if s['minds'] >= 20 else 0.0045
+    each = s['usd'] / s['minds'] if s['minds'] >= 20 else 0.001
     need = each * len(jobs) * 1.15
     if s['usd'] + need > CAP:
         sys.exit('NOT BEGUN: %d minds would cost about $%.2f and $%.2f is left. Take a smaller trial, or stop here for tonight.' % (len(jobs), need, max(0, CAP - s['usd'])))

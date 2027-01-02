@@ -20,9 +20,9 @@ mode={}
 key={}
 real=n.brief
 def brief(t,edits,bare,seed):
-    text,right=real(t,edits,bare,seed); text+='\n#%d'%len(key); key[text]=(right,bool(edits),t); return text,right
+    above,text,right=real(t,edits,bare,seed); text+='\n#%d'%len(key); key[text]=(right,bool(edits),t); return above,text,right
 n.brief=brief
-def mind(text,model='x'):
+def mind(text,model='x',above=''):
     right,changed,t=key[text]; time.sleep(0.004); other='ABCD'[('ABCD'.index(right)+1)%4]
     k=int(text.rsplit('#',1)[1])
     if mode.get('mute') and k%mode['mute']==0: return None,0.0
@@ -57,12 +57,16 @@ n._blocks['exam:weft']['3']={'_':'Q-unnested','1':'right act','2':'one plain str
 with contextlib.redirect_stdout(io.StringIO()) as o: T=n.exam()
 k='3' not in [t['id'] for t in T] and 'question 3 is left out' in o.getvalue(); BAD.extend([] if k else ['11']); print('\n'+('ok  ' if k else 'FAIL ')+'11 a question whose wrong answers are not nested is left out, and says so')
 says=iter(['LOST: a','NOTHING','NOTHING']+['LOST: a','LOST: a, said otherwise','NOTHING'])
-n.mind=lambda text,model='x':(next(says),0.01)
+n.mind=lambda text,model='x',above='':(next(says),0.01)
 outs=[]
 for _ in range(2):
     sys.argv=['night.py','lost',ch]
     with contextlib.redirect_stdout(io.StringIO()) as o: n.main()
     outs.append(o.getvalue().strip().splitlines()[-1][:7])
 k=outs==['NOTHING','LOOK: p']; BAD.extend([] if k else ['12']); print('\n'+('ok  ' if k else 'FAIL ')+'12 a loss two minds name is looked at, and one alone is not')
+n._blocks['law:x']['1']['_']='the old words'; n._door[:]=['before the old words after']
+up,down,_=real({'ask':'Q','right':'r','wrong':['a','b','c'],'hand':'door; law:x 1','how':'choose'},{'law:x 1':'the new words'},False,1)
+k='before the new words after' in up and '[law:x 1] the new words' in down and 'the old words' not in up+down and 'You then read this' in down; BAD.extend([] if k else ['13'])
+print('\n'+('ok  ' if k else 'FAIL ')+'13 a change reaches both places a mind would meet it, the door above and the walk below')
 ok=a==b and c!=a; BAD.extend([] if ok else ['8']); print('\n'+('ok  ' if ok else 'FAIL ')+'8 the door is the same within one command and read again by the next')
-sys.exit('FAILED: '+'; '.join(BAD) if BAD else print('\nall twelve hold'))
+sys.exit('FAILED: '+'; '.join(BAD) if BAD else print('\nall thirteen hold'))
