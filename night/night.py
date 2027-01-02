@@ -8,16 +8,19 @@ Standard library, curl and the claude command line only.
   night.py exam                          list the open tests, and count the sealed ones
   night.py stand  [-n 8]                 every test with the law as it stands
   night.py bare   [-n 8]                 the same with no law in hand (do the words add anything?)
+  night.py lost CHANGE.json              what the old words told a reader that the new ones no longer do, by three minds; run it first
   night.py try CHANGE.json [-n 12]       the law as it stands beside the law as changed; prints KEEP, DROP or CAN'T TELL
   night.py seal TRIP.txt                 a second mind writes one test from a trip; prints only the sealed line to keep
   night.py spent                         what this night has cost so far
 
 CHANGE.json: {"why": "...", "bet": "...", "edits": [{"at": "orientation:weft 9.17", "new": "the whole new text of that one address"}]}
+and "cut": true where the change only takes out. What was tried is what is kept, to the letter.
 
 THE MARK, fixed before any run: KEEP only if (1) on the tests that were failing at least six
 paired answers differ and a one-sided sign test gives p < 0.05 in the change's favour,
 (2) no test that was passing loses more than two answers in eight, and the passing tests
 taken together do not get worse at p < 0.05, and (3) the sealed tests do not get worse at p < 0.05.
+A cut is not asked to mend anything: it prints NO HARM when (2) and (3) hold, and HARM when they do not.
 A change that carries the answer to a question is refused before any mind is asked, and so is
 a trial the money left would not finish: a trial cut short never prints KEEP.
 """
@@ -143,6 +146,9 @@ def exam():
             elif isinstance(n[k], dict):
                 rec(n[k], a + '0')
     rec(block(EXAM), '')
+    for t in [t for t in out if t['how'] == 'choose' and len([w for w in t['wrong'] if w]) < 2]:
+        print('question', t['id'], 'is left out: its wrong answers must nest beneath its 2, the first at the underscore and the rest at digits')
+        out.remove(t)
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sealed.json')       # the first sealed ones travel with the marker
     for i, x in enumerate(json.load(open(f)) if os.path.exists(f) else [], 1):
         t = sealed(x['blob'])
@@ -298,7 +304,7 @@ def keep(name, o):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('what', choices=['exam', 'stand', 'bare', 'try', 'seal', 'spent'])
+    ap.add_argument('what', choices=['exam', 'stand', 'bare', 'lost', 'try', 'seal', 'spent'])
     ap.add_argument('file', nargs='?')
     ap.add_argument('-n', type=int)
     ap.add_argument('--only', help='test ids, comma separated')
@@ -308,6 +314,8 @@ def main():
         s = spent(); print('$%.3f on %d minds, of a cap of $%.2f' % (s['usd'], s['minds'], CAP)); return
     if a.what == 'seal':
         return seal(a.file)
+    if a.what == 'lost':
+        return lost(a.file)
     T = exam()
     if a.only:
         T = [t for t in T if t['id'] in a.only.split(',')]
@@ -329,11 +337,13 @@ def main():
     print('the change', stamp, '-', ch.get('why', ''))
     told = [t['id'] if not t['sealed'] else 'a sealed one' for t in T for w in edits.values() for x in t['right'].split(' | ')
             if len(x) > 3 and norm(x) in norm(w) and norm(x) not in norm(' '.join((walk(*at.split(' ', 1)) or [('', '')])[-1][1] for at in edits))]
-    if told:
+    if not ch.get('cut') and told:
         sys.exit('REFUSED: the change carries the answer to question ' + ', '.join(sorted(set(told))) + '. Teach it with other examples.')
     door()
     met = [t for t in T if in_hand(t, {}) != in_hand(t, edits)]      # a question whose words in hand do not change cannot change its answer
     print('%d of %d tests carry the change (%d of them sealed); the rest are handed the same words either way' % (len(met), len(T), sum(t['sealed'] for t in met)))
+    if not met:
+        sys.exit('NO QUESTION HOLDS THESE WORDS: this marker cannot judge the change')
     T = met
     jobs = [((arm, t['id'], i), t, edits if arm == 'changed' else {}, False, turn(t['id'], i)) for t in T for i in range(a.n) for arm in ('stands', 'changed')]
     s = spent()
@@ -355,13 +365,49 @@ def main():
     two = not lost and p_one(gc, gb) >= 0.05
     three = p_one(sc, sb) >= 0.05
     verdict = 'KEEP' if one and two and three else ("CAN'T TELL" if two and three and fb >= fc else 'DROP')
-    if verdict == 'KEEP' and unasked * 50 > len(jobs):             # more than one in fifty unanswered is half a trial, and half a trial keeps nothing
+    if ch.get('cut'):
+        verdict = 'NO HARM' if two and three else 'HARM'
+    if verdict in ('KEEP', 'NO HARM') and unasked * 50 > len(jobs):             # more than one in fifty unanswered is half a trial, and half a trial keeps nothing
         verdict = "CAN'T TELL"
         print('%d of %d minds never answered, so this trial is not whole and keeps nothing' % (unasked, len(jobs)))
     print('failing tests: %d better, %d worse, p %.4f | passing tests: %d better, %d worse%s | sealed: %d better, %d worse'
           % (fb, fc, p_one(fb, fc), gb, gc, ', lost ' + ','.join(lost) if lost else '', sb, sc))
     print('VERDICT:', verdict)
     keep('try-' + stamp, {'change': ch, 'n': a.n, 'verdict': verdict, 'failing': [fb, fc], 'passing': [gb, gc], 'sealed': [sb, sc], 'got': {'|'.join(map(str, k)): v for k, v in got.items()}, 'spent': spent()})
+
+
+LOSS = """One instruction to an AI, in two versions.
+
+OLD:
+<<<
+%s
+>>>
+
+NEW:
+<<<
+%s
+>>>
+
+List everything the OLD tells its reader to do, not to do, or to know, that the NEW no longer tells. Other words for the same thing are not a loss, and neither is a date, a name or a story that told the reader nothing to do. One loss a line, each line beginning LOST: and saying it in under thirty words. If nothing is lost reply with the one word NOTHING."""
+
+
+def lost(path):
+    """Before a trial: what would a reader of the new words no longer be told? Three minds, each alone."""
+    some = 0
+    for e in json.load(open(path))['edits']:
+        old = (walk(*e['at'].split(' ', 1)) or [('', '')])[-1][1]
+        if not old:
+            print(e['at'], 'is new: nothing stood there'); continue
+        with cf.ThreadPoolExecutor(max_workers=3) as ex:
+            said = list(ex.map(lambda _: mind(LOSS % (old, e['new']), 'sonnet'), range(3)))
+        s = spent(); s['usd'] += sum(c for _, c in said); s['minds'] += 3; json.dump(s, open(SPEND, 'w'))
+        named = [x for x, _ in said if x and 'LOST:' in x.upper()]
+        quiet = [x for x, _ in said if x and 'LOST:' not in x.upper()]
+        print('%s: %d of 3 minds name something lost' % (e['at'], len(named)) + (', and %d never answered' % (3 - len(named) - len(quiet)) if len(named) + len(quiet) < 3 else ''))
+        for x in named:
+            print('\n'.join('   ' + l.strip() for l in x.splitlines() if l.strip()), '\n')
+        some += len(named) >= 2 or len(named) + len(quiet) < 2
+    print('LOOK: put each loss back, or name it in the card as taken out on purpose; then try the words as they end up.' if some else 'NOTHING LOST that two minds would miss.')
 
 
 WRITER = """You write one exam question from one real mistake. The mistake, in the words of whoever recorded it:
