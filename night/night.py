@@ -315,7 +315,7 @@ def main():
     if a.what == 'seal':
         return seal(a.file)
     if a.what == 'lost':
-        return lost(a.file)
+        return lost_words(a.file)
     T = exam()
     if a.only:
         T = [t for t in T if t['id'] in a.only.split(',')]
@@ -391,7 +391,7 @@ NEW:
 List everything the OLD tells its reader to do, not to do, or to know, that the NEW no longer tells. Other words for the same thing are not a loss, and neither is a date, a name or a story that told the reader nothing to do. One loss a line, each line beginning LOST: and saying it in under thirty words. If nothing is lost reply with the one word NOTHING."""
 
 
-def lost(path):
+def lost_words(path):
     """Before a trial: what would a reader of the new words no longer be told? Three minds, each alone."""
     some = 0
     for e in json.load(open(path))['edits']:

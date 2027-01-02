@@ -60,7 +60,8 @@ says=iter(['LOST: a','NOTHING','NOTHING']+['LOST: a','LOST: a, said otherwise','
 n.mind=lambda text,model='x':(next(says),0.01)
 outs=[]
 for _ in range(2):
-    with contextlib.redirect_stdout(io.StringIO()) as o: n.lost(ch)
+    sys.argv=['night.py','lost',ch]
+    with contextlib.redirect_stdout(io.StringIO()) as o: n.main()
     outs.append(o.getvalue().strip().splitlines()[-1][:7])
 k=outs==['NOTHING','LOOK: p']; BAD.extend([] if k else ['12']); print('\n'+('ok  ' if k else 'FAIL ')+'12 a loss two minds name is looked at, and one alone is not')
 ok=a==b and c!=a; BAD.extend([] if ok else ['8']); print('\n'+('ok  ' if ok else 'FAIL ')+'8 the door is the same within one command and read again by the next')
